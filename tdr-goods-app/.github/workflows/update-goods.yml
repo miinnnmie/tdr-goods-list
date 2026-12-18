@@ -1,0 +1,94 @@
+# グッズ情報の更新と GitHub Pages へのデプロイ
+#
+# - main への push        → ビルドしてデプロイ（取得はしない）
+# - 手動実行（Run workflow）→ 公式サイトから取得 → 差分があればコミット → デプロイ
+# - 毎週月曜 9:00（日本時間）→ リポジトリ変数 ENABLE_WEEKLY_SCRAPE が "true" のときだけ取得を試す
+#
+# ※ 2026年12月時点、公式サイトは自動アクセスを遮断しているため取得は失敗します。
+#   失敗しても goods.json は壊さず、ワークフローがエラー（赤）で終わるだけです。
+#   普段の取り込みはアプリの「公式サイトから取り込み」（ブックマークレット）を使ってください。
+name: update-goods
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * 0' # UTC 日曜 0:00 = 日本時間 月曜 9:00
+  workflow_dispatch:
+    inputs:
+      scrape:
+        description: '公式サイトからの取得を試す'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-goods
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.scrape) ||
+      (github.event_name == 'schedule' && vars.ENABLE_WEEKLY_SCRAPE == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright（Chromium）を準備
+        run: npx playwright install --with-deps chromium
+      - name: 公式サイトから取得
+        run: npm run scrape
+      - name: 差分があればコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data public/images
+          if git diff --cached --quiet; then
+            echo "変更なし。コミットしません。"
+          else
+            git commit -m "グッズ情報を更新 ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'))"
+            git push
+          fi
+
+  build:
+    needs: scrape
+    # 取得をしない実行（push・週次オフ）でもビルドする。取得が失敗したときはデプロイしない
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main # 直前のジョブで追加したコミットも含めてビルド
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

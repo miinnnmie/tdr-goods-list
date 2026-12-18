@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+  --color-buy: #d81b60;
+  --color-buy-soft: #fde7ef;
+  --color-maybe: #f5a300;
+  --color-maybe-soft: #fff4d6;
+  --color-ink: #2a1520;
+  --color-sub: #6f5a64;
+  --color-line: #eedfe5;
+  --color-soft: #fbf4f6;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-white text-ink font-sans antialiased; overflow-x: clip; }
+:focus-visible { outline: 3px solid var(--color-maybe); outline-offset: 2px; }
+dialog::backdrop { background: rgb(30 10 20 / 0.6); }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

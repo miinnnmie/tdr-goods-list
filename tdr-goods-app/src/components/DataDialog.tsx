@@ -1,0 +1,217 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { buildBookmarklet } from '../bookmarklet'
+import { isImportPayload, parseUserData, today, yen, type ImportPayload, type UserData } from '../lib'
+import { Modal, btn, field } from './Modal'
+
+export type DataTab = 'import' | 'backup'
+
+interface Props {
+  open: boolean
+  tab: DataTab
+  onTab: (t: DataTab) => void
+  pending: ImportPayload | null
+  user: UserData
+  onClose: () => void
+  onImport: (p: ImportPayload) => void
+  onDiscardPending: () => void
+  onRestore: (d: UserData, mode: 'merge' | 'replace') => void
+}
+
+const OFFICIAL_LISTS = [
+  { label: 'ランドのおすすめグッズ', url: 'https://www.tokyodisneyresort.jp/tdl/goods.html' },
+  { label: 'シーのおすすめグッズ', url: 'https://www.tokyodisneyresort.jp/tds/goods.html' },
+]
+
+export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport, onDiscardPending, onRestore }: Props) {
+  const appUrl = typeof location !== 'undefined' ? location.origin + import.meta.env.BASE_URL : ''
+  const bookmarklet = useMemo(() => buildBookmarklet(appUrl), [appUrl])
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  const [paste, setPaste] = useState('')
+  const [msg, setMsg] = useState('')
+  const [mode, setMode] = useState<'merge' | 'replace'>('merge')
+  const backupJson = useMemo(() => JSON.stringify(user, null, 2), [user])
+
+  // React は javascript: URL を href に入れられないので、DOM に直接設定する
+  useEffect(() => {
+    linkRef.current?.setAttribute('href', bookmarklet)
+  }, [bookmarklet, open, tab])
+  useEffect(() => {
+    if (open) setMsg('')
+  }, [open, tab])
+
+  const copy = async (text: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setMsg(done)
+    } catch {
+      setMsg('コピーできませんでした。テキストを長押し（または選択）してコピーしてください。')
+    }
+  }
+
+  const handlePaste = (text: string) => {
+    let data: unknown
+    try {
+      data = JSON.parse(text.trim())
+    } catch {
+      return setMsg('JSONとして読み込めませんでした。コピーした内容をそのまま貼り付けてください。')
+    }
+    if (isImportPayload(data)) {
+      onImport(data)
+      setPaste('')
+      return
+    }
+    if (data && typeof data === 'object' && (data as UserData).app === 'tdr-goods-list') {
+      onRestore(parseUserData(data), mode)
+      setPaste('')
+      return
+    }
+    setMsg('このアプリのデータではないようです。')
+  }
+
+  const readFile = async (file?: File) => {
+    if (!file) return
+    handlePaste(await file.text())
+  }
+
+  const download = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([backupJson], { type: 'application/json' }))
+    a.download = `tdr-goods-backup-${today()}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+
+  const tabBtn = (t: DataTab, label: string) => (
+    <button type="button" role="tab" aria-selected={tab === t} onClick={() => onTab(t)} className={`min-h-11 flex-1 rounded-full text-sm font-bold ${tab === t ? 'bg-ink text-white' : 'bg-soft'}`}>
+      {label}
+    </button>
+  )
+
+  return (
+    <Modal open={open} title="データの取り込み・バックアップ" onClose={onClose}>
+      <div className="flex gap-1.5" role="tablist">
+        {tabBtn('import', '公式サイトから取り込み')}
+        {tabBtn('backup', 'バックアップ')}
+      </div>
+
+      {tab === 'import' && (
+        <div className="grid gap-4">
+          {pending && (
+            <div className="grid gap-2 rounded-2xl border-2 border-buy bg-buy-soft p-3">
+              <p className="font-bold">
+                「{pending.title}」から {pending.items.length}件 を受け取りました
+              </p>
+              <ul className="max-h-40 overflow-auto text-sm">
+                {pending.items.slice(0, 50).map((g, i) => (
+                  <li key={i} className="flex justify-between gap-2 border-b border-line/70 py-0.5">
+                    <span className="[overflow-wrap:anywhere]">{String(g.name ?? '')}</span>
+                    <span className="shrink-0 tabular-nums">{yen(Number(String(g.price ?? 0).replace(/[^\d.]/g, '')) || 0)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={btn.primary} onClick={() => onImport(pending)}>
+                  取り込む
+                </button>
+                <button type="button" className={btn.outline} onClick={onDiscardPending}>
+                  取り込まない
+                </button>
+              </div>
+            </div>
+          )}
+
+          <section className="grid gap-2">
+            <h3 className="font-extrabold">1. ブックマークレットを登録（最初の1回だけ）</h3>
+            <p className="text-sm text-sub">
+              PCでは下のボタンをブックマークバーへドラッグ。スマホでは「コードをコピー」して、適当なページをブックマークしたあと、そのURL欄をこのコードに書き換えてください（手順はREADMEにあります）。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a ref={linkRef} className={`${btn.primary} cursor-grab`} onClick={(e) => { e.preventDefault(); setMsg('このボタンはクリックではなく、ブックマークバーへドラッグして登録します。') }}>
+                ★ グッズをリストに取り込む
+              </a>
+              <button type="button" className={btn.outline} onClick={() => copy(bookmarklet, 'ブックマークレットのコードをコピーしました。')}>
+                コードをコピー
+              </button>
+            </div>
+          </section>
+
+          <section className="grid gap-2">
+            <h3 className="font-extrabold">2. 公式サイトのグッズページで実行</h3>
+            <p className="text-sm text-sub">グッズ特集ページや商品ページを開いてブックマークレットを押すと、このアプリが開いて「取り込む」ボタンが出ます。</p>
+            <div className="flex flex-wrap gap-2">
+              {OFFICIAL_LISTS.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={btn.outline}>
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section className="grid gap-2">
+            <h3 className="font-extrabold">うまく開かないときは貼り付けて取り込む</h3>
+            <textarea id="paste-import" className={`${field} min-h-24 font-mono text-xs`} placeholder="ブックマークレットがコピーした内容を貼り付け" value={paste} onChange={(e) => setPaste(e.target.value)} />
+            <div>
+              <button type="button" className={btn.primary} disabled={!paste.trim()} onClick={() => handlePaste(paste)}>
+                貼り付けて取り込む
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {tab === 'backup' && (
+        <div className="grid gap-4">
+          <section className="grid gap-2">
+            <h3 className="font-extrabold">書き出し（スマホ⇔PCの引き継ぎ用）</h3>
+            <p className="text-sm text-sub">
+              振り分け・個数・取り込んだ商品・手動追加した商品をまとめて書き出します（{Object.keys(user.picks).length}件の振り分け、取り込み{user.imported.length}件、手動{user.manual.length}件）。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={btn.primary} onClick={() => copy(backupJson, 'バックアップをコピーしました。')}>
+                コピー
+              </button>
+              <button type="button" className={btn.outline} onClick={download}>
+                ファイルで保存
+              </button>
+            </div>
+          </section>
+          <section className="grid gap-2">
+            <h3 className="font-extrabold">読み込み</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="読み込み方法">
+              {(
+                [
+                  ['merge', '今のデータに追加・上書き'],
+                  ['replace', 'すべて置き換え'],
+                ] as const
+              ).map(([v, label]) => (
+                <label key={v} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 px-2 text-sm font-bold ${mode === v ? 'border-ink bg-ink text-white' : 'border-line'}`}>
+                  <input type="radio" name="restore-mode" value={v} checked={mode === v} onChange={() => setMode(v)} className="sr-only" />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <label className={`${btn.outline} cursor-pointer`}>
+                ファイルを選ぶ
+                <input type="file" accept=".json,application/json,text/plain" hidden onChange={(e) => readFile(e.target.files?.[0])} />
+              </label>
+            </div>
+            <textarea id="paste-backup" className={`${field} min-h-24 font-mono text-xs`} placeholder="またはバックアップJSONを貼り付け" value={paste} onChange={(e) => setPaste(e.target.value)} />
+            <div>
+              <button type="button" className={btn.primary} disabled={!paste.trim()} onClick={() => handlePaste(paste)}>
+                読み込む
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {msg && (
+        <p role="status" className="rounded-xl bg-soft px-3 py-2 text-sm font-bold">
+          {msg}
+        </p>
+      )}
+    </Modal>
+  )
+}
