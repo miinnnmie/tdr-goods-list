@@ -39,6 +39,38 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
     if (open) setMsg('')
   }, [open, tab])
 
+  const codeRef = useRef<HTMLTextAreaElement>(null)
+  const [codeMsg, setCodeMsg] = useState('')
+  useEffect(() => {
+    if (open) setCodeMsg('')
+  }, [open, tab])
+
+  // ブックマークレットのコードをコピー。クリップボードAPIが使えない端末では、下の欄を選択してコピーする
+  const copyCode = async () => {
+    const ok = 'コピーしました。次はブックマークを作り、アドレス欄をこのコードに書き換えます（READMEの手順B・C）。'
+    try {
+      await navigator.clipboard.writeText(bookmarklet)
+      setCodeMsg(ok)
+      return
+    } catch {
+      /* 下の方法を試す */
+    }
+    const ta = codeRef.current
+    if (ta) {
+      ta.focus()
+      ta.setSelectionRange(0, ta.value.length)
+      try {
+        if (document.execCommand('copy')) {
+          setCodeMsg(ok)
+          return
+        }
+      } catch {
+        /* 手でコピーしてもらう */
+      }
+    }
+    setCodeMsg('自動でコピーできませんでした。下の欄を長押し →「すべてを選択」→「コピー」でコピーしてください。')
+  }
+
   const copy = async (text: string, done: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -128,13 +160,29 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
               PCでは下のボタンをブックマークバーへドラッグ。スマホでは「コードをコピー」して、適当なページをブックマークしたあと、そのURL欄をこのコードに書き換えてください（手順はREADMEにあります）。
             </p>
             <div className="flex flex-wrap gap-2">
-              <a ref={linkRef} className={`${btn.primary} cursor-grab`} onClick={(e) => { e.preventDefault(); setMsg('このボタンはクリックではなく、ブックマークバーへドラッグして登録します。') }}>
+              <a ref={linkRef} className={`${btn.primary} cursor-grab`} onClick={(e) => { e.preventDefault(); setCodeMsg('このボタンはクリックではなく、PCのブックマークバーへドラッグして登録します。スマホでは「コードをコピー」を使ってください。') }}>
                 ★ グッズをリストに取り込む
               </a>
-              <button type="button" className={btn.outline} onClick={() => copy(bookmarklet, 'ブックマークレットのコードをコピーしました。')}>
+              <button type="button" className={btn.outline} onClick={copyCode}>
                 コードをコピー
               </button>
             </div>
+            {codeMsg && (
+              <p role="status" className="rounded-xl bg-buy-soft px-3 py-2 text-sm font-bold">
+                {codeMsg}
+              </p>
+            )}
+            <label className="grid gap-1 text-xs text-sub">
+              コード（自動でコピーできないときは、ここを長押しして「すべてを選択」→「コピー」）
+              <textarea
+                ref={codeRef}
+                readOnly
+                rows={3}
+                value={bookmarklet}
+                onFocus={(e) => e.currentTarget.setSelectionRange(0, e.currentTarget.value.length)}
+                className={`${field} min-h-0 font-mono text-xs text-ink`}
+              />
+            </label>
           </section>
 
           <section className="grid gap-2">
