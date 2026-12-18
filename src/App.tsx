@@ -444,7 +444,7 @@ export default function App() {
         ) : visible.length === 0 ? (
           <p className="py-16 text-center text-sub">条件に合うグッズがありません。</p>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5">
             {visible.map((g) => (
               <GoodsCard key={g.id} item={g} pick={pickOf(g.id)} onDecision={onDecision} onQuantity={onQuantity} onEdit={onEdit} />
             ))}

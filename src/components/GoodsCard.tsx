@@ -23,10 +23,10 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
     ) : (
       <div className="grid aspect-square w-full place-items-center bg-soft text-xs text-sub">写真なし</div>
     )
-  const name = <h3 className="line-clamp-2 text-sm font-bold leading-snug [overflow-wrap:anywhere]">{item.name}</h3>
+  const name = <h3 className="line-clamp-2 min-h-[2lh] text-xs font-bold leading-tight sm:min-h-0 sm:text-sm sm:leading-snug [overflow-wrap:anywhere]">{item.name}</h3>
 
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white ${ring}`}>
+    <article className={`relative flex flex-col overflow-hidden rounded-xl border sm:rounded-2xl bg-white ${ring}`}>
       {item.officialUrl ? (
         <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
           {photo}
@@ -34,9 +34,9 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
       ) : (
         photo
       )}
-      {label && <span className="pointer-events-none absolute right-0 top-3 rounded-l-lg bg-white py-1 pl-2.5 pr-2 text-xs font-bold text-buy">{label}</span>}
+      {label && <span className="pointer-events-none absolute right-0 top-0 rounded-bl-md bg-white py-0.5 pl-1.5 pr-1 text-[10px] sm:top-3 sm:rounded-l-lg sm:py-1 sm:pl-2.5 sm:pr-2 sm:text-xs font-bold text-buy">{label}</span>}
 
-      <div className="px-2.5 pb-2.5 pt-2">
+      <div className="px-1.5 pb-1.5 pt-1.5 sm:px-2.5 sm:pb-2.5 sm:pt-2">
         {item.officialUrl ? (
           <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" className="block hover:underline">
             {name}
@@ -45,18 +45,18 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
         ) : (
           name
         )}
-        <p className="flex flex-wrap items-baseline justify-between gap-1">
-          <span className="text-lg font-bold tabular-nums">{yen(item.price)}</span>
-          <span className="whitespace-nowrap text-xs text-sub">{PARK_LABEL[item.park]}</span>
+        <p className="flex flex-col sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-1">
+          <span className="text-[15px] font-bold leading-snug tabular-nums sm:text-lg sm:leading-normal">{yen(item.price)}</span>
+          <span className="min-h-[1lh] whitespace-nowrap text-[10px] leading-tight text-sub sm:min-h-0 sm:text-xs">{PARK_LABEL[item.park]}</span>
         </p>
         {item.memo && <p className="text-xs text-sub [overflow-wrap:anywhere]">{item.memo}</p>}
 
-        <div className="mt-1.5 grid grid-cols-2 gap-1.5" role="group" aria-label="振り分け">
+        <div className="mt-1 grid grid-cols-2 gap-1 sm:mt-1.5 sm:gap-1.5" role="group" aria-label="振り分け">
           {(['buy', 'maybe'] as const).map((k) => {
             const on = d === k
             const color = !on ? 'bg-soft' : k === 'buy' ? 'bg-buy text-white' : 'bg-maybe'
             return (
-              <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`min-h-11 rounded-xl text-sm font-bold ${color}`}>
+              <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`min-h-11 rounded-lg text-[13px] font-bold sm:min-h-11 sm:rounded-xl sm:text-sm ${color}`}>
                 {DECISION_LABEL[k]}
               </button>
             )
@@ -65,16 +65,16 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
 
         {(d || pick.quantity > 1) && (
           <div className="mt-1 flex items-center">
-            <button type="button" onClick={() => onQuantity(item.id, -1)} disabled={pick.quantity <= 1} aria-label="個数を減らす" className="size-11 text-xl font-bold disabled:opacity-25">
+            <button type="button" onClick={() => onQuantity(item.id, -1)} disabled={pick.quantity <= 1} aria-label="個数を減らす" className="h-11 w-8 shrink-0 sm:size-11 text-xl font-bold disabled:opacity-25">
               −
             </button>
-            <p className="flex-1 text-center text-sm leading-tight tabular-nums">
+            <p className="min-w-0 flex-1 whitespace-nowrap text-center text-[13px] leading-tight sm:text-sm tabular-nums">
               <output aria-live="polite" className="font-bold">
                 {pick.quantity}
               </output>
-              個{pick.quantity > 1 && <span className="block text-xs text-sub">{yen(item.price * pick.quantity)}</span>}
+              個{pick.quantity > 1 && <span className="hidden text-xs text-sub sm:block">{yen(item.price * pick.quantity)}</span>}
             </p>
-            <button type="button" onClick={() => onQuantity(item.id, 1)} aria-label="個数を増やす" className="size-11 text-xl font-bold">
+            <button type="button" onClick={() => onQuantity(item.id, 1)} aria-label="個数を増やす" className="h-11 w-8 shrink-0 sm:size-11 text-xl font-bold">
               ＋
             </button>
           </div>
