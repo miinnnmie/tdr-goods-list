@@ -8,6 +8,8 @@ import {
   emptyUserData,
   isImportPayload,
   loadFilters,
+  matchPark,
+  PARK_LABEL,
   loadUserData,
   mergeUserData,
   normalizeGoods,
@@ -204,6 +206,7 @@ export default function App() {
       const d = pickOf(g.id).decision
       if (filters.decision === 'none' ? d : filters.decision !== 'all' && d !== filters.decision) return false
       if (filters.sale !== 'all' && (g.saleStatus !== filters.sale || g.removedAt)) return false
+      if (!matchPark(g.park, filters.park)) return false
       if (q && !`${g.name} ${g.series}`.toLowerCase().includes(q)) return false
       return true
     })
@@ -345,6 +348,11 @@ export default function App() {
             </svg>
             <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder="商品名・シリーズ名で検索" className="min-h-11 w-full rounded-full border-2 border-line pl-10 pr-4 text-base" />
           </label>
+          <select id="park" aria-label="パーク" value={filters.park} onChange={(e) => setF('park', e.target.value as Filters['park'])} className="min-h-11 flex-1 rounded-full border-2 border-line bg-white px-3 text-base sm:flex-none">
+            <option value="all">パーク：すべて</option>
+            <option value="TDL">ランドで買える</option>
+            <option value="TDS">シーで買える</option>
+          </select>
           <select id="sale" aria-label="販売状況" value={filters.sale} onChange={(e) => setF('sale', e.target.value as Filters['sale'])} className="min-h-11 flex-1 rounded-full border-2 border-line bg-white px-3 text-base sm:flex-none">
             <option value="all">販売状況：すべて</option>
             <option value="onsale">販売中</option>
@@ -377,12 +385,12 @@ export default function App() {
               発売予定のお知らせ <span className="font-normal text-sub">（商品の詳細は発売の約2日前に公式サイトで公開されます）</span>
             </h2>
             <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-              {announcements.map((a) => (
+              {announcements.filter((a) => matchPark(a.park, filters.park)).map((a) => (
                 <li key={a.url}>
                   <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm">
                     <span className="shrink-0 rounded-full bg-maybe px-2 py-0.5 text-xs font-bold">{slashDate(a.releaseDate)}</span>
                     <span className="[overflow-wrap:anywhere]">{a.title}</span>
-                    {a.park && <span className="ml-auto shrink-0 text-xs text-sub">{a.park}</span>}
+                    {a.park && <span className="ml-auto shrink-0 text-xs text-sub">{PARK_LABEL[a.park]}</span>}
                   </a>
                 </li>
               ))}

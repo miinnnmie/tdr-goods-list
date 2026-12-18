@@ -134,9 +134,9 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
             販売パーク
             <select id="it-park" className={field} value={f.park} onChange={(e) => set('park', e.target.value as Park)}>
               <option value="">未設定</option>
-              <option>TDL</option>
-              <option>TDS</option>
-              <option>共通</option>
+              <option value="TDL">ランド</option>
+              <option value="TDS">シー</option>
+              <option value="共通">ランド・シー両方</option>
             </select>
           </label>
         </div>

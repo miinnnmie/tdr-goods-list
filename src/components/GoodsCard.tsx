@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { DECISION_LABEL, imageSrc, slashDate, yen, type Decision, type Goods, type Pick } from '../lib'
+import { DECISION_LABEL, PARK_LABEL, imageSrc, slashDate, yen, type Decision, type Goods, type Pick } from '../lib'
 
 interface Props {
   item: Goods
@@ -68,7 +68,11 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
           <span className="ml-1 text-xs font-normal text-sub">税込</span>
         </p>
         <div className="flex flex-wrap gap-1 text-xs">
-          {item.park && <span className="rounded-md bg-sky-50 px-1.5 py-0.5 text-sky-800">{item.park}</span>}
+          {item.park && (
+            <span className={`rounded-md px-1.5 py-0.5 font-bold ${item.park === 'TDL' ? 'bg-pink-50 text-pink-800' : item.park === 'TDS' ? 'bg-sky-50 text-sky-800' : 'bg-violet-50 text-violet-800'}`}>
+              {PARK_LABEL[item.park]}
+            </span>
+          )}
           {item.source === 'manual' && <span className="rounded-md bg-soft px-1.5 py-0.5 text-sub">手動追加</span>}
           {item.series && <span className="rounded-md bg-soft px-1.5 py-0.5 text-sub [overflow-wrap:anywhere]">{item.series}</span>}
         </div>

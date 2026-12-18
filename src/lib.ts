@@ -220,10 +220,17 @@ export function saveUserData(d: UserData): boolean {
 export interface Filters {
   decision: 'all' | 'buy' | 'maybe' | 'none'
   sale: 'all' | 'onsale' | 'upcoming'
+  park: 'all' | 'TDL' | 'TDS'
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
 }
-export const defaultFilters: Filters = { decision: 'all', sale: 'all', q: '', sort: 'new' }
+export const defaultFilters: Filters = { decision: 'all', sale: 'all', park: 'all', q: '', sort: 'new' }
+
+/** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
+export function matchPark(p: Park, f: Filters['park']) {
+  return f === 'all' || !p || p === '共通' || p === f
+}
+export const PARK_LABEL: Record<Park, string> = { TDL: 'ランド', TDS: 'シー', 共通: 'ランド・シー', '': '' }
 
 export function loadFilters(): Filters {
   try {
