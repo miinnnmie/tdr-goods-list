@@ -1,3 +1,5 @@
+import type { Category } from './category'
+
 export type Decision = 'buy' | 'maybe'
 export type Park = 'TDL' | 'TDS' | '共通' | ''
 export type Source = 'official' | 'imported' | 'manual'
@@ -62,7 +64,7 @@ export interface ImportPayload {
   items: Partial<Goods>[]
 }
 
-export const DECISION_LABEL: Record<Decision, string> = { buy: '買う', maybe: '迷う' }
+export const DECISION_LABEL: Record<Decision, string> = { buy: '買う', maybe: '検討' }
 export const OFFICIAL_ORIGIN = 'https://www.tokyodisneyresort.jp'
 
 const USER_KEY = 'tdrGoods.user.v1'
@@ -223,10 +225,11 @@ export interface Filters {
   decision: 'all' | 'buy' | 'maybe' | 'none'
   sale: 'all' | 'onsale' | 'upcoming'
   park: 'all' | 'TDL' | 'TDS'
+  category: 'all' | Category
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
 }
-export const defaultFilters: Filters = { decision: 'all', sale: 'all', park: 'all', q: '', sort: 'new' }
+export const defaultFilters: Filters = { decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new' }
 
 /** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
 export function matchPark(p: Park, f: Filters['park']) {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { CATEGORIES, categoryOf } from './category'
 import { DataDialog, type DataTab } from './components/DataDialog'
 import { GoodsCard } from './components/GoodsCard'
 import { ItemDialog } from './components/ItemDialog'
@@ -192,6 +193,8 @@ export default function App() {
     return [...base, ...user.imported.filter((g) => !ids.has(g.id)), ...user.manual]
   }, [official, updatedAt, user.imported, user.manual])
 
+  const usedCategories = useMemo(() => new Set(all.map((g) => categoryOf(g.name))), [all])
+
   const pickOf = useCallback((id: string) => user.picks[id] ?? { quantity: 1 }, [user.picks])
 
   const totals = useMemo<Totals>(() => {
@@ -215,6 +218,7 @@ export default function App() {
       if (filters.decision === 'none' ? d : filters.decision !== 'all' && d !== filters.decision) return false
       if (filters.sale !== 'all' && (g.saleStatus !== filters.sale || g.removedAt)) return false
       if (!matchPark(g.park, filters.park)) return false
+      if (filters.category !== 'all' && categoryOf(g.name) !== filters.category) return false
       if (q && !`${g.name} ${g.series}`.toLowerCase().includes(q)) return false
       return true
     })
@@ -370,6 +374,18 @@ export default function App() {
       <Summary totals={totals} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
+        <div className="no-scrollbar -mx-3 flex gap-x-5 overflow-x-auto px-3 pt-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="種類で絞り込み">
+          {([['all', 'すべて'], ...CATEGORIES] as const)
+            .filter(([k]) => k === 'all' || k === filters.category || usedCategories.has(k))
+            .map(([k, label]) => {
+              const on = filters.category === k
+              return (
+                <button key={k} type="button" aria-pressed={on} onClick={() => setF('category', k)} className="flex min-h-11 shrink-0 items-center text-sm">
+                  <span className={`border-b-2 pb-0.5 ${on ? 'border-buy font-bold text-buy' : 'border-transparent'}`}>{label}</span>
+                </button>
+              )
+            })}
+        </div>
         <div className="flex items-center gap-4">
           <p className="mr-auto text-xs text-sub">
             {visible.length}件
@@ -385,7 +401,7 @@ export default function App() {
             label="振り分け"
             value={filters.decision}
             onChange={(v) => setF('decision', v as Filters['decision'])}
-            options={[['all', 'すべて', all.length], ['buy', '買う', totals.buy.count], ['maybe', '迷う', totals.maybe.count], ['none', '未分類', totals.none]]}
+            options={[['all', 'すべて', all.length], ['buy', '買う', totals.buy.count], ['maybe', '検討', totals.maybe.count], ['none', '未分類', totals.none]]}
           />
           <FilterSelect id="sort" label="並び替え" value={filters.sort} onChange={(v) => setF('sort', v as Filters['sort'])} options={[['new', '新着順'], ['priceDesc', '高い順'], ['priceAsc', '安い順']]} />
         </div>

@@ -45,9 +45,9 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
         ) : (
           name
         )}
-        <p className="flex items-baseline justify-between gap-1">
+        <p className="flex flex-wrap items-baseline justify-between gap-1">
           <span className="text-lg font-bold tabular-nums">{yen(item.price)}</span>
-          <span className="text-right text-xs text-sub">{PARK_LABEL[item.park]}</span>
+          <span className="whitespace-nowrap text-xs text-sub">{PARK_LABEL[item.park]}</span>
         </p>
         {item.memo && <p className="text-xs text-sub [overflow-wrap:anywhere]">{item.memo}</p>}
 
