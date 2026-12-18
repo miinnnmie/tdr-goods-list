@@ -180,9 +180,16 @@ export default function App() {
   }, [])
 
   const all = useMemo(() => {
+    // 同じ商品が両方にあるときは、新しく取り込んだ方を使う
+    const since = updatedAt ? Date.parse(updatedAt) : 0
+    const imported = new Map(user.imported.map((g) => [g.id, g]))
     const ids = new Set(official.map((g) => g.id))
-    return [...official, ...user.imported.filter((g) => !ids.has(g.id)), ...user.manual]
-  }, [official, user.imported, user.manual])
+    const base = official.map((g) => {
+      const mine = imported.get(g.id)
+      return mine && (mine.t ?? 0) > since ? mine : g
+    })
+    return [...base, ...user.imported.filter((g) => !ids.has(g.id)), ...user.manual]
+  }, [official, updatedAt, user.imported, user.manual])
 
   const pickOf = useCallback((id: string) => user.picks[id] ?? { quantity: 1 }, [user.picks])
 
