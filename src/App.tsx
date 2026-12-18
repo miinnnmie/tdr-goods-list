@@ -16,7 +16,8 @@ import {
   replaceStamped,
   saveFilters,
   saveUserData,
-  slashDate,
+  formatDateTime,
+  monthDay,
   today,
   yen,
   type Announcement,
@@ -313,92 +314,113 @@ export default function App() {
 
   const chipCounts = { all: all.length, buy: totals.buy.count, maybe: totals.maybe.count, none: totals.none }
   const chipLabels: Record<Filters['decision'], string> = { all: 'すべて', buy: '買う', maybe: '迷う', none: '未分類' }
-  const showAnnouncements = announcements.length > 0 && filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q
+  const shownAnnouncements = filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q ? announcements.filter((a) => matchPark(a.park, filters.park)) : []
+  const syncLabel =
+    sync.status === 'syncing' ? '同期中…' : sync.status === 'ok' ? `同期ずみ ${formatDateTime(sync.at).slice(-5)}` : sync.status === 'error' ? '同期エラー' : ''
+
+  // 新しい順のときはシリーズごとに見出しを付けて並べる。価格順のときは分けない
+  const groups = useMemo<[string | null, Goods[]][]>(() => {
+    if (filters.sort !== 'new') return [[null, visible]]
+    const m = new Map<string, Goods[]>()
+    for (const g of visible) {
+      const list = m.get(g.series)
+      if (list) list.push(g)
+      else m.set(g.series, [g])
+    }
+    return [...m]
+  }, [visible, filters.sort])
+
+  const menuRef = useRef<HTMLDetailsElement>(null)
+  const closeMenu = () => {
+    if (menuRef.current) menuRef.current.open = false
+  }
+  useEffect(() => {
+    const outside = (e: MouseEvent) => {
+      if (menuRef.current?.open && !menuRef.current.contains(e.target as Node)) menuRef.current.open = false
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && menuRef.current) menuRef.current.open = false
+    }
+    document.addEventListener('click', outside)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('click', outside)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [])
 
   return (
     <div className="min-h-dvh pb-28">
-      <header className="bg-buy text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-3 pb-4 pt-[max(16px,env(safe-area-inset-top))] sm:px-4">
-          <h1 className="min-w-[230px] flex-1 text-[26px] font-extrabold leading-tight sm:text-4xl">
-            パークグッズ買い物リスト
-            <small className="mt-1 block text-sm font-normal opacity-90">東京ディズニーリゾートの販売中・発売予定グッズを振り分けて予算を確認</small>
-          </h1>
-          <nav className="flex flex-wrap gap-2" aria-label="データ">
-            <button type="button" onClick={() => openData('import')} className="min-h-11 rounded-full bg-maybe px-4 text-sm font-bold text-ink">
+      <header className="mx-auto flex max-w-6xl items-center gap-4 px-4 pb-1 pt-[max(10px,env(safe-area-inset-top))]">
+        <h1 className="mr-auto text-lg font-bold">パークグッズ買い物リスト</h1>
+        {syncLabel && (
+          <button type="button" onClick={() => openData('sync')} className={`min-h-11 text-xs ${sync.status === 'error' ? 'font-bold text-buy underline' : 'text-sub'}`}>
+            {syncLabel}
+          </button>
+        )}
+        <details ref={menuRef} className="relative">
+          <summary className="flex min-h-11 list-none items-center text-sm font-bold underline underline-offset-4">メニュー</summary>
+          <nav aria-label="メニュー" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 divide-y divide-line border border-ink bg-white text-sm [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
+            <button type="button" onClick={() => setEditing({ open: true, item: null })}>
+              グッズを手動で追加
+            </button>
+            <button type="button" onClick={() => openData('import')}>
               公式サイトから取り込み
             </button>
-            {ACTIONS_URL && (
-              <a href={ACTIONS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border-2 border-white px-4 text-sm font-bold">
-                データを手動更新する
-              </a>
-            )}
-            <button type="button" onClick={() => openData('sync')} className="min-h-11 rounded-full border-2 border-white/70 px-4 text-sm font-bold">
-              {syncCfg ? '同期中' : '端末間の同期'}
+            <button type="button" onClick={() => openData('sync')}>
+              端末間の同期{syncCfg && '（設定ずみ）'}
             </button>
-            <button type="button" onClick={() => openData('backup')} className="min-h-11 rounded-full border-2 border-white/70 px-4 text-sm font-bold">
+            <button type="button" onClick={() => openData('backup')}>
               バックアップ
             </button>
+            {ACTIONS_URL && (
+              <a href={ACTIONS_URL} target="_blank" rel="noopener noreferrer">
+                データを手動更新する（GitHub）
+              </a>
+            )}
           </nav>
-        </div>
+        </details>
       </header>
 
-      <Summary totals={totals} updatedAt={updatedAt} importedAt={user.importedAt} active={filters.decision}
-        onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)}
-        sync={sync}
-        onSyncClick={() => openData('sync')}
-      />
-
-      <main className="mx-auto max-w-6xl px-3 sm:px-4">
-        <div className="flex flex-wrap items-center gap-2 pt-4">
-          <label className="relative min-w-[220px] flex-[1_1_260px]">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="grid gap-x-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <label>
             <span className="sr-only">キーワード検索</span>
-            <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-sub" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder="商品名・シリーズ名で検索" className="min-h-11 w-full rounded-full border-2 border-line pl-10 pr-4 text-base" />
+            <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder="商品名・シリーズ名でさがす" className="min-h-12 w-full appearance-none rounded-none border-b border-ink bg-transparent text-base placeholder:text-sub" />
           </label>
-          <select id="park" aria-label="パーク" value={filters.park} onChange={(e) => setF('park', e.target.value as Filters['park'])} className="min-h-11 flex-1 rounded-full border-2 border-line bg-white px-3 text-base sm:flex-none">
-            <option value="all">パーク：すべて</option>
-            <option value="TDL">ランドで買える</option>
-            <option value="TDS">シーで買える</option>
-          </select>
-          <select id="sale" aria-label="販売状況" value={filters.sale} onChange={(e) => setF('sale', e.target.value as Filters['sale'])} className="min-h-11 flex-1 rounded-full border-2 border-line bg-white px-3 text-base sm:flex-none">
-            <option value="all">販売状況：すべて</option>
-            <option value="onsale">販売中</option>
-            <option value="upcoming">発売予定</option>
-          </select>
-          <select id="sort" aria-label="並び替え" value={filters.sort} onChange={(e) => setF('sort', e.target.value as Filters['sort'])} className="min-h-11 flex-1 rounded-full border-2 border-line bg-white px-3 text-base sm:flex-none">
-            <option value="new">新着・発売日順</option>
-            <option value="priceDesc">価格が高い順</option>
-            <option value="priceAsc">価格が安い順</option>
-          </select>
+          <div className="grid grid-cols-3 gap-4 sm:w-[400px]">
+            <FilterSelect id="park" label="パーク" value={filters.park} onChange={(v) => setF('park', v as Filters['park'])} options={[['all', '全パーク'], ['TDL', 'ランド'], ['TDS', 'シー']]} />
+            <FilterSelect id="sale" label="販売状況" value={filters.sale} onChange={(v) => setF('sale', v as Filters['sale'])} options={[['all', '全時期'], ['onsale', '販売中'], ['upcoming', '発売予定']]} />
+            <FilterSelect id="sort" label="並び替え" value={filters.sort} onChange={(v) => setF('sort', v as Filters['sort'])} options={[['new', '新しい順'], ['priceDesc', '高い順'], ['priceAsc', '安い順']]} />
+          </div>
         </div>
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto py-3" role="group" aria-label="振り分けで絞り込み">
-          {(Object.keys(chipLabels) as Filters['decision'][]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={filters.decision === k}
-              onClick={() => setF('decision', k)}
-              className={`min-h-10 shrink-0 rounded-full border-2 px-4 text-sm font-bold ${filters.decision === k ? 'border-ink bg-ink text-white' : 'border-line bg-white'}`}
-            >
-              {chipLabels[k]}
-              <span className="ml-1 font-normal opacity-70">{chipCounts[k]}</span>
-            </button>
-          ))}
-        </div>
+      </div>
 
-        {showAnnouncements && (
-          <section className="mb-4 rounded-2xl bg-maybe-soft p-3" aria-labelledby="ann-h">
-            <h2 id="ann-h" className="text-sm font-extrabold">
-              発売予定のお知らせ <span className="font-normal text-sub">（商品の詳細は公式サイトで発売前に公開されます）</span>
+      <div className="sticky top-0 z-20 border-b border-line bg-white">
+        <div className="mx-auto flex max-w-6xl gap-5 px-4" role="group" aria-label="振り分けで絞り込み">
+          {(Object.keys(chipLabels) as Filters['decision'][]).map((k) => {
+            const on = filters.decision === k
+            return (
+              <button key={k} type="button" aria-pressed={on} onClick={() => setF('decision', k)} className={`-mb-px min-h-12 whitespace-nowrap border-b-3 text-sm ${on ? 'border-ink font-bold' : 'border-transparent text-sub'}`}>
+                {chipLabels[k]}
+                <span className="ml-1 text-xs font-normal tabular-nums">{chipCounts[k]}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-6xl px-4">
+        {shownAnnouncements.length > 0 && (
+          <section className="pt-6" aria-labelledby="ann-h">
+            <h2 id="ann-h" className="text-base font-bold">
+              これから発売
             </h2>
-            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-              {announcements.filter((a) => matchPark(a.park, filters.park)).map((a) => (
+            <ul className="mt-1 divide-y divide-line">
+              {shownAnnouncements.map((a) => (
                 <li key={a.url}>
-                  <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm">
-                    <span className="shrink-0 rounded-full bg-maybe px-2 py-0.5 text-xs font-bold">{slashDate(a.releaseDate)}</span>
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-baseline gap-3 py-2.5 text-sm hover:underline">
+                    <strong className="shrink-0 tabular-nums">{monthDay(a.releaseDate)}</strong>
                     <span className="[overflow-wrap:anywhere]">{a.title}</span>
                     {a.park && <span className="ml-auto shrink-0 text-xs text-sub">{PARK_LABEL[a.park]}</span>}
                   </a>
@@ -408,18 +430,14 @@ export default function App() {
           </section>
         )}
 
-        <p className="pb-2 text-xs text-sub">
-          {visible.length}件を表示中（表示中の合計 {yen(visibleSum)}）
-        </p>
-
         {all.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-3xl bg-soft px-4 py-12 text-center">
-            <p className="text-lg font-extrabold">まだグッズがありません</p>
-            <p className="max-w-md text-sm text-sub">
-              {loadError ? '商品データ（goods.json）を読み込めませんでした。' : '自動取得のデータがまだないか、取得できていません。'}
-              公式サイトのグッズページからブックマークレットで取り込むか、手動で追加してください。
+          <div className="py-14">
+            <p className="text-base font-bold">まだグッズがありません</p>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-sub">
+              {loadError && '商品データ（goods.json）を読み込めませんでした。'}
+              公式サイトのグッズページから取り込むか、手動で追加してください。
             </p>
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" className={btn.primary} onClick={() => openData('import')}>
                 公式サイトから取り込み
               </button>
@@ -429,35 +447,45 @@ export default function App() {
             </div>
           </div>
         ) : visible.length === 0 ? (
-          <p className="py-16 text-center text-sub">条件に合うグッズがありません。</p>
+          <p className="py-14 text-sm text-sub">条件に合うグッズがありません。</p>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {visible.map((g) => (
-              <GoodsCard key={g.id} item={g} pick={pickOf(g.id)} onDecision={onDecision} onQuantity={onQuantity} onEdit={onEdit} />
-            ))}
-          </div>
+          groups.map(([series, items]) => (
+            <section key={series ?? 'flat'} className="pt-7">
+              {series !== null && (
+                <h2 className="mb-3 text-balance text-base font-bold leading-snug [word-break:auto-phrase] [overflow-wrap:anywhere]">
+                  {series || 'そのほか'}
+                  <span className="ml-2 text-xs font-normal text-sub">{items.length}点</span>
+                </h2>
+              )}
+              <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-5">
+                {items.map((g) => (
+                  <GoodsCard key={g.id} item={g} pick={pickOf(g.id)} showSeries={series === null} onDecision={onDecision} onQuantity={onQuantity} onEdit={onEdit} />
+                ))}
+              </div>
+            </section>
+          ))
         )}
-        <p className="mt-8 text-xs text-sub">
-          商品情報・画像の出典：東京ディズニーリゾート公式サイト。価格・発売日は変更されることがあります。最新情報は公式サイト・アプリでご確認ください。本アプリは個人用の非公式ツールです。
-        </p>
+
+        <footer className="mt-14 border-t border-line pt-4 text-xs leading-relaxed text-sub">
+          <p>
+            {visible.length}点を表示（合計 {yen(visibleSum)}）　商品データ {formatDateTime(updatedAt)}
+            {user.importedAt && `　最終取り込み ${formatDateTime(user.importedAt)}`}
+          </p>
+          <p className="mt-1">
+            価格は税込です。商品情報と画像の出典は東京ディズニーリゾート公式サイトです。価格や発売日は変わることがあるので、最新の情報は公式サイトやアプリで確認してください。個人用の非公式ツールです。
+          </p>
+        </footer>
       </main>
 
-      <button
-        type="button"
-        onClick={() => setEditing({ open: true, item: null })}
-        aria-label="グッズを手動で追加"
-        className="fixed bottom-[max(16px,env(safe-area-inset-bottom))] right-4 z-30 grid size-14 place-items-center rounded-full bg-buy text-3xl font-bold text-white shadow-lg"
-      >
-        ＋
-      </button>
+      <Summary totals={totals} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
 
       {toast && (
-        <div role="status" className="fixed bottom-[max(84px,calc(env(safe-area-inset-bottom)+68px))] left-1/2 z-40 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-sm text-white shadow-xl">
-          <span>{toast.text}</span>
+        <div role="status" className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-40 mx-auto flex max-w-md items-center gap-3 rounded-sm bg-ink px-4 py-1 text-sm text-white">
+          <span className="flex-1 py-2">{toast.text}</span>
           {toast.undo && (
             <button
               type="button"
-              className="min-h-9 shrink-0 rounded-full bg-maybe px-4 font-bold text-ink"
+              className="min-h-11 shrink-0 font-bold underline underline-offset-4"
               onClick={() => {
                 toast.undo?.()
                 setToast(null)
@@ -483,5 +511,22 @@ export default function App() {
         syncProps={{ sync, connected: !!syncCfg, onConnect: connectSync, onDisconnect: disconnectSync, onSyncNow: () => runSync(syncCfg) }}
       />
     </div>
+  )
+}
+
+function FilterSelect({ id, label, value, onChange, options }: { id: string; label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+  return (
+    <span className="relative block">
+      <select id={id} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`min-h-12 w-full appearance-none rounded-none border-b border-line bg-transparent pr-5 text-base ${id !== 'sort' && value !== 'all' ? 'border-ink font-bold' : ''}`}>
+        {options.map(([v, t]) => (
+          <option key={v} value={v}>
+            {t}
+          </option>
+        ))}
+      </select>
+      <svg viewBox="0 0 12 12" className="pointer-events-none absolute right-0.5 top-1/2 size-3 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="m2 4 4 4 4-4" />
+      </svg>
+    </span>
   )
 }

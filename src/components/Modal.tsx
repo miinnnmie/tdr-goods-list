@@ -22,13 +22,13 @@ export function Modal({ open, title, onClose, children, footer }: Props) {
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto max-h-[calc(100dvh-24px)] w-[min(560px,calc(100%-24px))] rounded-3xl bg-white p-0 text-ink shadow-2xl"
+      className="m-auto max-h-[calc(100dvh-24px)] w-[min(560px,calc(100%-24px))] rounded-sm bg-white p-0 text-ink"
     >
       {open && (
         <>
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-5 py-3">
-            <h2 className="text-lg font-extrabold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="閉じる" className="grid size-11 place-items-center rounded-full bg-soft text-2xl">
+            <h2 className="text-base font-bold">{title}</h2>
+            <button type="button" onClick={onClose} aria-label="閉じる" className="grid -mr-3 size-11 place-items-center text-2xl">
               ×
             </button>
           </div>
@@ -40,9 +40,10 @@ export function Modal({ open, title, onClose, children, footer }: Props) {
   )
 }
 
+const base = 'inline-flex min-h-11 items-center justify-center gap-1 rounded-sm px-4 text-sm font-bold disabled:opacity-35'
 export const btn = {
-  primary: 'inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-buy px-5 font-bold text-white',
-  outline: 'inline-flex min-h-11 items-center justify-center gap-1 rounded-full border-2 border-line bg-white px-5 font-bold',
-  danger: 'inline-flex min-h-11 items-center justify-center gap-1 rounded-full border-2 border-buy px-5 font-bold text-buy',
+  primary: base + ' bg-ink text-white',
+  outline: base + ' border border-ink bg-white',
+  danger: base + ' border border-buy text-buy',
 }
-export const field = 'w-full min-h-11 rounded-xl border-2 border-line bg-white px-3 py-2 text-base font-normal'
+export const field = 'w-full min-h-11 rounded-sm border border-[#8a8a8a] bg-white px-3 py-2 text-base font-normal'

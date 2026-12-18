@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
+/*
+ * 見た目の考え方：カタログにペンで印を付ける。
+ * 写真と文字が主役。色は「買う＝赤ペンの○」「迷う＝青ペンの△」だけに使う。
+ */
 @theme {
-  --font-sans: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
-  --color-buy: #d81b60;
-  --color-buy-soft: #fde7ef;
-  --color-maybe: #f5a300;
-  --color-maybe-soft: #fff4d6;
-  --color-ink: #2a1520;
-  --color-sub: #6f5a64;
-  --color-line: #eedfe5;
-  --color-soft: #fbf4f6;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Noto Sans JP", system-ui, sans-serif;
+  --color-buy: #c9261c;
+  --color-maybe: #1d4fa5;
+  --color-ink: #161616;
+  --color-sub: #666666;
+  --color-line: #d8d8d8;
+  --color-soft: #f3f3f3;
 }
 
-html { -webkit-tap-highlight-color: transparent; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body { @apply bg-white text-ink font-sans antialiased; overflow-x: clip; }
-:focus-visible { outline: 3px solid var(--color-maybe); outline-offset: 2px; }
-dialog::backdrop { background: rgb(30 10 20 / 0.6); }
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+button, summary, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-maybe); outline-offset: 2px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+summary::-webkit-details-marker { display: none; }

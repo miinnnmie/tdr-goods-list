@@ -36,7 +36,7 @@ export function SyncPanel({ sync, connected, onConnect, onDisconnect, onSyncNow 
   if (connected) {
     return (
       <div className="grid gap-3">
-        <p className="rounded-2xl bg-buy-soft p-3 text-sm">
+        <p className="rounded-sm bg-soft p-3 text-sm">
           <strong className="block text-base">この端末は同期中です</strong>
           振り分け・個数・取り込んだ商品・手動で追加した商品が、同じトークンを登録したすべての端末で同じになります。
         </p>
@@ -65,11 +65,11 @@ export function SyncPanel({ sync, connected, onConnect, onDisconnect, onSyncNow 
         iPhone・Mac など、どの端末で開いても同じリストになるようにします。データはあなたの GitHub アカウントの<strong>非公開の Gist</strong>
         （GitHub 上の小さなメモ）に保存されます。端末ごとに1回、同じトークンを登録してください。
       </p>
-      <details className="rounded-2xl bg-soft p-3 text-sm">
+      <details className="rounded-sm bg-soft p-3 text-sm">
         <summary className="cursor-pointer font-bold">トークンの作り方（最初の1回だけ）</summary>
         <ol className="mt-2 grid list-decimal gap-1.5 pl-5">
           <li>
-            <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-buy underline">
+            <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="font-bold underline">
               GitHub のトークン作成ページ
             </a>
             を開きます（GitHub にログインした状態で）。

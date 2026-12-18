@@ -1,121 +1,97 @@
 import { memo, useState } from 'react'
-import { DECISION_LABEL, PARK_LABEL, imageSrc, slashDate, yen, type Decision, type Goods, type Pick } from '../lib'
+import { DECISION_LABEL, PARK_LABEL, imageSrc, monthDay, yen, type Decision, type Goods, type Pick } from '../lib'
+import { Mark } from './Mark'
 
 interface Props {
   item: Goods
   pick: Pick
+  /** シリーズの見出しの下に並べるときは、カードにシリーズ名を出さない */
+  showSeries: boolean
   onDecision: (id: string, d: Decision) => void
   onQuantity: (id: string, delta: number) => void
   onEdit: (item: Goods) => void
 }
 
-function Placeholder() {
-  return (
-    <div className="grid aspect-square w-full place-items-center bg-soft text-sub" aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="w-2/5 opacity-50" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M22 36h56l-5 48H27z" />
-        <path d="M38 44V30a12 12 0 0 1 24 0v14" />
-      </svg>
-    </div>
-  )
-}
-
-function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
+function GoodsCardBase({ item, pick, showSeries, onDecision, onQuantity, onEdit }: Props) {
   const [imgError, setImgError] = useState(false)
   const src = imageSrc(item.imageUrl)
   const d = pick.decision
-  const ring = d === 'buy' ? 'ring-2 ring-buy border-buy' : d === 'maybe' ? 'ring-2 ring-maybe border-maybe' : 'border-line'
+  const status = item.removedAt ? '掲載終了' : item.saleStatus === 'upcoming' ? (item.releaseDate ? `${monthDay(item.releaseDate)}発売` : '発売予定') : ''
+  const meta = [PARK_LABEL[item.park], item.source === 'manual' ? '手動で追加' : ''].filter(Boolean).join('・')
+
+  const photo =
+    src && !imgError ? (
+      <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className={`aspect-square w-full bg-soft object-cover ${item.removedAt ? 'opacity-40' : ''}`} onError={() => setImgError(true)} />
+    ) : (
+      <div className="grid aspect-square w-full place-items-center bg-soft text-xs text-sub">写真なし</div>
+    )
+  const name = <h3 className="text-sm leading-snug [overflow-wrap:anywhere]">{item.name}</h3>
 
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-2xl border bg-white ${ring}`}>
-      {src && !imgError ? (
-        <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-square w-full bg-soft object-cover" onError={() => setImgError(true)} />
-      ) : (
-        <Placeholder />
-      )}
-
-      <div className="absolute left-2 top-2 flex flex-wrap gap-1">
-        {item.removedAt ? (
-          <span className="rounded-full bg-zinc-600 px-2 py-0.5 text-xs font-bold text-white shadow">掲載終了</span>
-        ) : item.saleStatus === 'upcoming' ? (
-          <span className="rounded-full bg-maybe px-2 py-0.5 text-xs font-bold text-ink shadow">
-            発売予定{item.releaseDate ? ` (${slashDate(item.releaseDate)})` : ''}
-          </span>
+    <article className="flex flex-col">
+      <div className="relative">
+        {item.officialUrl ? (
+          <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+            {photo}
+          </a>
         ) : (
-          <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-ink shadow">販売中</span>
+          photo
         )}
-        {item.isNew && !item.removedAt && <span className="rounded-full bg-buy px-2 py-0.5 text-xs font-bold text-white shadow">NEW</span>}
+        {d && <Mark kind={d} halo className={`pointer-events-none absolute right-1.5 top-1.5 size-13 ${d === 'buy' ? 'text-buy' : 'text-maybe'}`} />}
       </div>
 
-      {item.source !== 'official' && (
-        <button
-          type="button"
-          onClick={() => onEdit(item)}
-          aria-label={`${item.name}を編集`}
-          className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-white/95 text-ink shadow"
-        >
-          <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 20h4L19 9l-4-4L4 16v4z" />
-            <path d="m13.5 6.5 4 4" />
-          </svg>
-        </button>
-      )}
-
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3">
-        <h3 className="text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">{item.name}</h3>
-        <p className="text-lg font-extrabold tabular-nums sm:text-xl">
-          {yen(item.price)}
-          <span className="ml-1 text-xs font-normal text-sub">税込</span>
-        </p>
-        <div className="flex flex-wrap gap-1 text-xs">
-          {item.park && (
-            <span className={`rounded-md px-1.5 py-0.5 font-bold ${item.park === 'TDL' ? 'bg-pink-50 text-pink-800' : item.park === 'TDS' ? 'bg-sky-50 text-sky-800' : 'bg-violet-50 text-violet-800'}`}>
-              {PARK_LABEL[item.park]}
-            </span>
-          )}
-          {item.source === 'manual' && <span className="rounded-md bg-soft px-1.5 py-0.5 text-sub">手動追加</span>}
-          {item.series && <span className="rounded-md bg-soft px-1.5 py-0.5 text-sub [overflow-wrap:anywhere]">{item.series}</span>}
-        </div>
-        {item.memo && <p className="text-xs text-sub [overflow-wrap:anywhere]">{item.memo}</p>}
-        {item.officialUrl && (
-          <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-buy underline underline-offset-2">
-            公式ページ
-            <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-              <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
-            </svg>
+      <div className="flex flex-1 flex-col pt-2">
+        {item.officialUrl ? (
+          <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+            {name}
+            <span className="sr-only">（公式ページを開く）</span>
           </a>
+        ) : (
+          name
         )}
+        <p className="mt-0.5 text-base font-bold tabular-nums">{yen(item.price)}</p>
+        <p className="mt-0.5 text-xs leading-normal text-sub">
+          {status && <strong className="mr-1.5 text-ink">{status}</strong>}
+          {item.isNew && !item.removedAt && <strong className="mr-1.5 text-ink">新商品</strong>}
+          {meta}
+          {item.source !== 'official' && (
+            <button type="button" onClick={() => onEdit(item)} aria-label={`${item.name}を編集`} className="-my-2 ml-1.5 py-2 text-ink underline underline-offset-2">
+              編集
+            </button>
+          )}
+        </p>
+        {showSeries && item.series && <p className="truncate text-xs text-sub">{item.series}</p>}
+        {item.memo && <p className="mt-0.5 text-xs [overflow-wrap:anywhere]">{item.memo}</p>}
 
-        <div className="mt-auto flex items-center gap-1.5 pt-1">
-          <span className="mr-auto text-xs text-sub">個数</span>
-          <button
-            type="button"
-            onClick={() => onQuantity(item.id, -1)}
-            disabled={pick.quantity <= 1}
-            aria-label="個数を減らす"
-            className="grid size-10 place-items-center rounded-full border-2 border-line text-xl font-bold disabled:opacity-35"
-          >
-            −
-          </button>
-          <output className="min-w-[2ch] text-center text-lg font-extrabold tabular-nums" aria-live="polite">
-            {pick.quantity}
-          </output>
-          <button type="button" onClick={() => onQuantity(item.id, 1)} aria-label="個数を増やす" className="grid size-10 place-items-center rounded-full border-2 border-line text-xl font-bold">
-            ＋
-          </button>
-        </div>
-        <p className="min-h-4 text-right text-xs text-sub">{pick.quantity > 1 ? `小計 ${yen(item.price * pick.quantity)}` : ''}</p>
-
-        <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="振り分け">
-          {(['buy', 'maybe'] as const).map((k) => {
-            const on = d === k
-            const color = k === 'buy' ? (on ? 'bg-buy border-buy text-white' : 'border-line') : on ? 'bg-maybe border-maybe text-ink' : 'border-line'
-            return (
-              <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`min-h-11 rounded-xl border-2 text-sm font-bold ${color}`}>
-                {DECISION_LABEL[k]}
+        <div className="pt-2">
+          <div className="grid grid-cols-2 border border-ink" role="group" aria-label="振り分け">
+            {(['buy', 'maybe'] as const).map((k) => {
+              const on = d === k
+              const color = k === 'buy' ? (on ? 'bg-buy text-white' : 'text-buy') : on ? 'bg-maybe text-white' : 'text-maybe'
+              return (
+                <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`flex min-h-11 items-center justify-center gap-1.5 text-sm font-bold ${k === 'maybe' ? 'border-l border-ink' : ''} ${color}`}>
+                  <Mark kind={k} className="size-4" />
+                  <span className={on ? '' : 'text-ink'}>{DECISION_LABEL[k]}</span>
+                </button>
+              )
+            })}
+          </div>
+          {(d || pick.quantity > 1) && (
+            <div className="flex items-center border border-t-0 border-ink">
+              <button type="button" onClick={() => onQuantity(item.id, -1)} disabled={pick.quantity <= 1} aria-label="個数を減らす" className="size-11 text-xl disabled:opacity-25">
+                −
               </button>
-            )
-          })}
+              <p className="flex-1 text-center text-sm leading-tight tabular-nums">
+                <output aria-live="polite" className="font-bold">
+                  {pick.quantity}
+                </output>
+                個{pick.quantity > 1 && <span className="block text-xs text-sub">{yen(item.price * pick.quantity)}</span>}
+              </p>
+              <button type="button" onClick={() => onQuantity(item.id, 1)} aria-label="個数を増やす" className="size-11 text-xl">
+                ＋
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </article>

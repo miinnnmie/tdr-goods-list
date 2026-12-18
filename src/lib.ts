@@ -272,3 +272,9 @@ export function resizeImage(file: File, size = 480): Promise<string> {
 export function isImportPayload(x: unknown): x is ImportPayload {
   return !!x && typeof x === 'object' && (x as ImportPayload).type === 'tdr-goods-import' && Array.isArray((x as ImportPayload).items)
 }
+
+/** 2027-01-14 → 1月14日 */
+export function monthDay(d: string): string {
+  const [, m, day] = d.split('-').map(Number)
+  return `${m}月${day}日`
+}

@@ -94,7 +94,7 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
     >
       <form id="item-form" onSubmit={submit} className="grid gap-3.5">
         <div className="grid grid-cols-[96px_minmax(0,1fr)] items-start gap-3">
-          {preview ? <img src={preview} alt="" className="aspect-square w-24 rounded-xl border border-line object-cover" /> : <div className="aspect-square w-24 rounded-xl bg-soft" />}
+          {preview ? <img src={preview} alt="" className="aspect-square w-24 rounded-sm border border-line object-cover" /> : <div className="aspect-square w-24 rounded-sm bg-soft" />}
           <div className="grid gap-2">
             <label className="grid gap-1 text-sm font-bold">
               画像URL
@@ -140,19 +140,19 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
             </select>
           </label>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="grid gap-1 text-sm font-bold">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4">
+          <label className="grid min-w-0 gap-1 text-sm font-bold">
             発売日
             <input
               id="it-date"
-              className={field}
+              className={`${field} min-w-0`}
               type="date"
               value={f.releaseDate}
               onChange={(e) => setF((s) => ({ ...s, releaseDate: e.target.value, upcoming: e.target.value ? e.target.value > today() : s.upcoming }))}
             />
           </label>
           <label className="flex min-h-11 items-center gap-2 self-end text-sm font-bold">
-            <input id="it-upcoming" type="checkbox" className="size-5 accent-[var(--color-buy)]" checked={f.upcoming} onChange={(e) => set('upcoming', e.target.checked)} />
+            <input id="it-upcoming" type="checkbox" className="size-5 accent-ink" checked={f.upcoming} onChange={(e) => set('upcoming', e.target.checked)} />
             発売予定
           </label>
         </div>

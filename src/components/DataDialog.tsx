@@ -118,13 +118,13 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
   }
 
   const tabBtn = (t: DataTab, label: string) => (
-    <button type="button" role="tab" aria-selected={tab === t} onClick={() => onTab(t)} className={`min-h-11 flex-1 rounded-full text-sm font-bold ${tab === t ? 'bg-ink text-white' : 'bg-soft'}`}>
+    <button type="button" role="tab" aria-selected={tab === t} onClick={() => onTab(t)} className={`min-h-11 flex-1 rounded-sm text-sm font-bold ${tab === t ? 'bg-ink text-white' : 'bg-soft'}`}>
       {label}
     </button>
   )
 
   return (
-    <Modal open={open} title="データの取り込み・同期・バックアップ" onClose={onClose}>
+    <Modal open={open} title="データの管理" onClose={onClose}>
       <div className="flex gap-1.5" role="tablist">
         {tabBtn('import', '取り込み')}
         {tabBtn('sync', '同期')}
@@ -134,7 +134,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
       {tab === 'import' && (
         <div className="grid gap-4">
           {pending && (
-            <div className="grid gap-2 rounded-2xl border-2 border-buy bg-buy-soft p-3">
+            <div className="grid gap-2 rounded-sm border border-ink bg-white p-3">
               <p className="font-bold">
                 「{pending.title}」から {pending.items.length}件 を受け取りました
               </p>
@@ -158,20 +158,20 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           )}
 
           <section className="grid gap-2">
-            <h3 className="font-extrabold">1. ブックマークレットを登録（最初の1回だけ）</h3>
+            <h3 className="font-bold">1. ブックマークレットを登録（最初の1回だけ）</h3>
             <p className="text-sm text-sub">
               PCでは下のボタンをブックマークバーへドラッグ。スマホでは「コードをコピー」して、適当なページをブックマークしたあと、そのURL欄をこのコードに書き換えてください（手順はREADMEにあります）。
             </p>
             <div className="flex flex-wrap gap-2">
               <a ref={linkRef} className={`${btn.primary} cursor-grab`} onClick={(e) => { e.preventDefault(); setCodeMsg('このボタンはクリックではなく、PCのブックマークバーへドラッグして登録します。スマホでは「コードをコピー」を使ってください。') }}>
-                ★ グッズをリストに取り込む
+                グッズをリストに取り込む
               </a>
               <button type="button" className={btn.outline} onClick={copyCode}>
                 コードをコピー
               </button>
             </div>
             {codeMsg && (
-              <p role="status" className="rounded-xl bg-buy-soft px-3 py-2 text-sm font-bold">
+              <p role="status" className="rounded-sm bg-soft px-3 py-2 text-sm font-bold">
                 {codeMsg}
               </p>
             )}
@@ -189,7 +189,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           </section>
 
           <section className="grid gap-2">
-            <h3 className="font-extrabold">2. 公式サイトのグッズページで実行</h3>
+            <h3 className="font-bold">2. 公式サイトのグッズページで実行</h3>
             <p className="text-sm text-sub">
               <strong className="text-ink">まとめて取り込む：</strong>下の「ランドのおすすめグッズ」を開いてブックマークレットを押すと、ランド・シーの特集ページとイベントページ（クリスマス、ダッフィーなど）を自動で順に読み、商品をそろえます（2分ほど。画面は開いたままにしてください）。終わったら「アプリを開く」を押してください。
               <br />
@@ -205,7 +205,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           </section>
 
           <section className="grid gap-2">
-            <h3 className="font-extrabold">うまく開かないときは貼り付けて取り込む</h3>
+            <h3 className="font-bold">うまく開かないときは貼り付けて取り込む</h3>
             <textarea id="paste-import" className={`${field} min-h-24 font-mono text-xs`} placeholder="ブックマークレットがコピーした内容を貼り付け" value={paste} onChange={(e) => setPaste(e.target.value)} />
             <div>
               <button type="button" className={btn.primary} disabled={!paste.trim()} onClick={() => handlePaste(paste)}>
@@ -219,7 +219,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
       {tab === 'backup' && (
         <div className="grid gap-4">
           <section className="grid gap-2">
-            <h3 className="font-extrabold">書き出し（スマホ⇔PCの引き継ぎ用）</h3>
+            <h3 className="font-bold">書き出し（スマホ⇔PCの引き継ぎ用）</h3>
             <p className="text-sm text-sub">
               振り分け・個数・取り込んだ商品・手動追加した商品をまとめて書き出します（{Object.keys(user.picks).length}件の振り分け、取り込み{user.imported.length}件、手動{user.manual.length}件）。
             </p>
@@ -233,7 +233,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
             </div>
           </section>
           <section className="grid gap-2">
-            <h3 className="font-extrabold">読み込み</h3>
+            <h3 className="font-bold">読み込み</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="読み込み方法">
               {(
                 [
@@ -241,7 +241,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
                   ['replace', 'すべて置き換え'],
                 ] as const
               ).map(([v, label]) => (
-                <label key={v} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 px-2 text-sm font-bold ${mode === v ? 'border-ink bg-ink text-white' : 'border-line'}`}>
+                <label key={v} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-sm border px-2 text-sm font-bold ${mode === v ? 'border-ink bg-ink text-white' : 'border-line'}`}>
                   <input type="radio" name="restore-mode" value={v} checked={mode === v} onChange={() => setMode(v)} className="sr-only" />
                   {label}
                 </label>
@@ -265,7 +265,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
       {tab === 'sync' && <SyncPanel {...syncProps} />}
 
       {msg && (
-        <p role="status" className="rounded-xl bg-soft px-3 py-2 text-sm font-bold">
+        <p role="status" className="rounded-sm bg-soft px-3 py-2 text-sm font-bold">
           {msg}
         </p>
       )}
