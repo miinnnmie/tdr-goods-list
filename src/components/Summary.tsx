@@ -1,5 +1,4 @@
 import { yen, type Decision, type Filters } from '../lib'
-import { Mark } from './Mark'
 
 export interface Totals {
   buy: { count: number; qty: number; sum: number }
@@ -13,32 +12,30 @@ interface Props {
   onPick: (d: Decision) => void
 }
 
-/** 画面の下に固定した合計。押すとその印の商品だけを表示する */
+/** 買う・迷うの合計。スクロールしても上に残る。押すとその商品だけを表示する */
 export function Summary({ totals, active, onPick }: Props) {
   const side = (k: Decision, label: string) => {
     const t = totals[k]
     const on = active === k
-    const color = k === 'buy' ? 'text-buy' : 'text-maybe'
-    const fill = k === 'buy' ? 'bg-buy text-white' : 'bg-maybe text-white'
+    const color = k === 'buy' ? 'text-buy' : 'text-maybe-ink'
+    const fill = on ? (k === 'buy' ? 'bg-buy-soft shadow-[inset_0_-3px_var(--color-buy)]' : 'bg-maybe-soft shadow-[inset_0_-3px_var(--color-maybe)]') : ''
     return (
-      <button type="button" onClick={() => onPick(k)} aria-pressed={on} className={`flex min-h-15 items-center gap-2.5 px-3 py-2 text-left sm:px-5 ${on ? fill : ''}`}>
-        <Mark kind={k} className={`size-6 shrink-0 ${on ? '' : color}`} />
-        <span className="min-w-0">
-          <span className="block text-xl font-bold leading-tight tabular-nums">{yen(t.sum)}</span>
-          <span className={`block text-xs ${on ? '' : 'text-sub'}`}>
-            {label} {t.count}点{t.qty !== t.count && `・${t.qty}個`}
-          </span>
+      <button type="button" onClick={() => onPick(k)} aria-pressed={on} className={`px-3.5 py-2 text-left ${fill}`}>
+        <span className={`block text-xs font-bold ${color}`}>
+          {label} {t.count}点{t.qty !== t.count && `・${t.qty}個`}
         </span>
+        <span className="block whitespace-nowrap text-[22px] font-bold leading-tight tabular-nums">{yen(t.sum)}</span>
       </button>
     )
   }
   return (
-    <section aria-label="集計" className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 items-stretch divide-x divide-line sm:grid-cols-[1fr_1fr_auto]">
+    <section aria-label="集計" className="sticky top-0 z-20 border-y border-line bg-white">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-line sm:grid-cols-[1fr_1fr_auto]">
         {side('buy', '買う')}
         {side('maybe', '迷う')}
-        <p className="hidden items-center px-5 text-sm sm:flex">
-          あわせて<strong className="ml-2 text-base tabular-nums">{yen(totals.buy.sum + totals.maybe.sum)}</strong>
+        <p className="hidden px-5 py-2 sm:block">
+          <span className="block text-xs text-sub">あわせて</span>
+          <span className="block text-[22px] font-bold leading-tight tabular-nums">{yen(totals.buy.sum + totals.maybe.sum)}</span>
         </p>
       </div>
     </section>

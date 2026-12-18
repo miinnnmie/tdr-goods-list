@@ -118,13 +118,13 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
   }
 
   const tabBtn = (t: DataTab, label: string) => (
-    <button type="button" role="tab" aria-selected={tab === t} onClick={() => onTab(t)} className={`min-h-11 flex-1 rounded-sm text-sm font-bold ${tab === t ? 'bg-ink text-white' : 'bg-soft'}`}>
+    <button type="button" role="tab" aria-selected={tab === t} onClick={() => onTab(t)} className={`min-h-11 flex-1 rounded-full text-sm font-bold ${tab === t ? 'bg-ink text-white' : 'bg-soft'}`}>
       {label}
     </button>
   )
 
   return (
-    <Modal open={open} title="データの管理" onClose={onClose}>
+    <Modal open={open} title="データの取り込み・同期・バックアップ" onClose={onClose}>
       <div className="flex gap-1.5" role="tablist">
         {tabBtn('import', '取り込み')}
         {tabBtn('sync', '同期')}
@@ -134,7 +134,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
       {tab === 'import' && (
         <div className="grid gap-4">
           {pending && (
-            <div className="grid gap-2 rounded-sm border border-ink bg-white p-3">
+            <div className="grid gap-2 rounded-2xl border-2 border-buy bg-buy-soft p-3">
               <p className="font-bold">
                 「{pending.title}」から {pending.items.length}件 を受け取りました
               </p>
@@ -171,7 +171,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
               </button>
             </div>
             {codeMsg && (
-              <p role="status" className="rounded-sm bg-soft px-3 py-2 text-sm font-bold">
+              <p role="status" className="rounded-xl bg-buy-soft px-3 py-2 text-sm font-bold">
                 {codeMsg}
               </p>
             )}
@@ -241,7 +241,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
                   ['replace', 'すべて置き換え'],
                 ] as const
               ).map(([v, label]) => (
-                <label key={v} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-sm border px-2 text-sm font-bold ${mode === v ? 'border-ink bg-ink text-white' : 'border-line'}`}>
+                <label key={v} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 px-2 text-sm font-bold ${mode === v ? 'border-ink bg-ink text-white' : 'border-line'}`}>
                   <input type="radio" name="restore-mode" value={v} checked={mode === v} onChange={() => setMode(v)} className="sr-only" />
                   {label}
                 </label>
@@ -265,7 +265,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
       {tab === 'sync' && <SyncPanel {...syncProps} />}
 
       {msg && (
-        <p role="status" className="rounded-sm bg-soft px-3 py-2 text-sm font-bold">
+        <p role="status" className="rounded-xl bg-soft px-3 py-2 text-sm font-bold">
           {msg}
         </p>
       )}

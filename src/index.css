@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
-/*
- * 見た目の考え方：カタログにペンで印を付ける。
- * 写真と文字が主役。色は「買う＝赤ペンの○」「迷う＝青ペンの△」だけに使う。
- */
 @theme {
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Noto Sans JP", system-ui, sans-serif;
-  --color-buy: #c9261c;
-  --color-maybe: #1d4fa5;
-  --color-ink: #161616;
-  --color-sub: #666666;
-  --color-line: #d8d8d8;
-  --color-soft: #f3f3f3;
+  --color-buy: #a8485f;
+  --color-buy-soft: #f8eef0;
+  --color-maybe: #e3c48b;
+  --color-maybe-soft: #fbf5e9;
+  --color-maybe-ink: #84601f;
+  --color-ink: #3a2c30;
+  --color-sub: #75646a;
+  --color-line: #eadfe0;
+  --color-soft: #f6f0f0;
 }
 
-html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-body { @apply bg-white text-ink font-sans antialiased; overflow-x: clip; }
-button, summary, select { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--color-maybe); outline-offset: 2px; }
-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 summary::-webkit-details-marker { display: none; }
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-white text-ink font-sans antialiased; overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--color-buy); outline-offset: 2px; }
+dialog::backdrop { background: rgb(40 25 30 / 0.5); }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -69,6 +69,8 @@ const USER_KEY = 'tdrGoods.user.v1'
 const FILTER_KEY = 'tdrGoods.filters.v1'
 
 export const yen = (n: number) => '¥' + Math.round(n || 0).toLocaleString('ja-JP')
+/** 2027-01-14 → 1/14 */
+export const monthDay = (d: string) => d.split('-').slice(1).map(Number).join('/')
 export const slashDate = (d: string) => d.replace(/-/g, '/')
 
 /** 端末の現地日付（YYYY-MM-DD） */
@@ -271,10 +273,4 @@ export function resizeImage(file: File, size = 480): Promise<string> {
 
 export function isImportPayload(x: unknown): x is ImportPayload {
   return !!x && typeof x === 'object' && (x as ImportPayload).type === 'tdr-goods-import' && Array.isArray((x as ImportPayload).items)
-}
-
-/** 2027-01-14 → 1月14日 */
-export function monthDay(d: string): string {
-  const [, m, day] = d.split('-').map(Number)
-  return `${m}月${day}日`
 }
