@@ -277,7 +277,10 @@ export default function App() {
       const map = new Map(u.imported.map((g) => [g.id, g]))
       const deleted = { ...u.deleted }
       for (const g of incoming) {
-        map.set(g.id, { ...map.get(g.id), ...g, memo: map.get(g.id)?.memo ?? g.memo })
+        const old = map.get(g.id)
+        // ランドのページとシーのページの両方に載っていた商品は「共通」にする
+        const park = !g.park ? (old?.park ?? '') : old?.park && old.park !== g.park ? '共通' : g.park
+        map.set(g.id, { ...old, ...g, park, memo: old?.memo ?? g.memo })
         delete deleted[g.id]
       }
       return { ...u, deleted, imported: [...map.values()], importedAt: new Date().toISOString() }
@@ -382,7 +385,7 @@ export default function App() {
         {showAnnouncements && (
           <section className="mb-4 rounded-2xl bg-maybe-soft p-3" aria-labelledby="ann-h">
             <h2 id="ann-h" className="text-sm font-extrabold">
-              発売予定のお知らせ <span className="font-normal text-sub">（商品の詳細は発売の約2日前に公式サイトで公開されます）</span>
+              発売予定のお知らせ <span className="font-normal text-sub">（商品の詳細は公式サイトで発売前に公開されます）</span>
             </h2>
             <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
               {announcements.filter((a) => matchPark(a.park, filters.park)).map((a) => (

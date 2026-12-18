@@ -191,9 +191,9 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           <section className="grid gap-2">
             <h3 className="font-extrabold">2. 公式サイトのグッズページで実行</h3>
             <p className="text-sm text-sub">
-              <strong className="text-ink">まとめて取り込む：</strong>下の「ランドのおすすめグッズ」を開いてブックマークレットを押すと、ランド・シーの特集ページを自動で順に読み、全部の商品をそろえます（20〜30秒）。終わったら「アプリを開く」を押してください。
+              <strong className="text-ink">まとめて取り込む：</strong>下の「ランドのおすすめグッズ」を開いてブックマークレットを押すと、ランド・シーの特集ページとイベントページ（クリスマス、ダッフィーなど）を自動で順に読み、商品をそろえます（2分ほど。画面は開いたままにしてください）。終わったら「アプリを開く」を押してください。
               <br />
-              <strong className="text-ink">1ページだけ：</strong>グッズ特集ページや商品ページで押すと、そのページの商品だけを取り込みます。
+              <strong className="text-ink">1ページだけ：</strong>グッズ特集ページ・イベントのグッズページ・商品ページで押すと、そのページの商品だけを取り込みます。
             </p>
             <div className="flex flex-wrap gap-2">
               {OFFICIAL_LISTS.map((l) => (

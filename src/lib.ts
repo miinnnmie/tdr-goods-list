@@ -108,7 +108,7 @@ export function normalizeGoods(o: Partial<Goods> & Record<string, unknown>, sour
     price,
     imageUrl: safeImg,
     officialUrl: /^https:\/\//.test(url) ? url : '',
-    saleStatus: date && date > today() ? 'upcoming' : o.saleStatus === 'upcoming' ? 'upcoming' : 'onsale',
+    saleStatus: date ? (date > today() ? 'upcoming' : 'onsale') : o.saleStatus === 'upcoming' ? 'upcoming' : 'onsale',
     releaseDate: date,
     park: PARKS.includes(o.park as Park) ? (o.park as Park) : '',
     series: String(o.series ?? '').trim(),

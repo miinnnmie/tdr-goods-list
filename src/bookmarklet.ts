@@ -6,8 +6,10 @@
  *   2. このアプリを新しいタブで開き（#import）、準備ができたら postMessage でデータを渡す
  *   3. 念のためクリップボードにもコピーし、うまく渡せないときは画面の「貼り付けて取り込む」で使えるようにする
  *
- * 商品が載っているページでは、そのページだけを読む。
- * おすすめグッズの一覧ページ（またはボタン）では、ランド・シーの特集ページを約1.2秒間隔で順に読み、まとめて取り込む。
+ * 商品が載っているページでは、そのページだけを読む。イベントページ（/treasure/…）の商品一覧は
+ * iframe（/iframe/goods/ID/）に入っているので、その中も読む。
+ * おすすめグッズの一覧ページ（またはボタン）では、ランド・シーの特集・イベントページを約1.2秒間隔で順に読み、まとめて取り込む。
+ * 改行を取り除いて1行にするため、SOURCE の中では // コメントを使わず、文末のセミコロンを省かないこと。
  * 実際に読み取りを試せるよう、抽出部分は extractFromDocument として単体でも使える形にしてある。
  */
 const SOURCE = String.raw`(function(){
@@ -16,15 +18,28 @@ function pad(n){return ('0'+n).slice(-2)}
 function clean(s){return String(s||'').replace(/\s+/g,' ').trim()}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 var today=ymd(new Date());
-function extract(doc,loc){
-  var DATE_RE=/販売開始(?:予定)?日\s*[：:]\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/;
-  var path=loc.pathname;
-  var pk=path.match(/\/(tdl|tds)(\/|\.html|$)/i);
-  var park=pk?pk[1].toUpperCase():'';
-  if(!park){var tt=doc.title||'',hl=/東京ディズニーランド/.test(tt),hs=/東京ディズニーシー/.test(tt);park=hl&&hs?'共通':hl?'TDL':hs?'TDS':''}
-  var h1=doc.querySelector('h1');
-  var title=clean(h1?h1.textContent:doc.title).replace(/\s*NEW$/,'');
-  var items=[],seen={},cur='';
+var DATE_RE=/販売開始(?:予定日|予定|日)\s*[：:]?\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/;
+function findDate(t){var m=String(t||'').match(DATE_RE);return m?m[1]+'-'+pad(m[2])+'-'+pad(m[3]):''}
+function pageInfo(doc,loc){
+  var tt=doc.title||'',pk=loc.pathname.match(/\/(tdl|tds)(\/|\.html|$)/i);
+  var hl=/東京ディズニーランド/.test(tt),hs=/東京ディズニーシー/.test(tt);
+  var park=pk?pk[1].toUpperCase():hl&&hs?'共通':hl?'TDL':hs?'TDS':'';
+  var h1=doc.querySelector('h1'),title='';
+  if(loc.pathname.indexOf('/treasure/')===0){
+    var li=doc.querySelectorAll('li');
+    for(var i=0;i<li.length&&!title;i++){var t=clean(li[i].textContent),m=t.length<100&&t.match(/スペシャルイベント「([^」]+)」/);if(m)title=m[1]}
+    if(!title)title=clean(tt).replace(/^【公式】/,'').replace(/\s*[|｜]\s*東京ディズニーリゾート$/,'');
+  }else title=clean(h1?h1.textContent:tt).replace(/\s*NEW$/,'');
+  var date='',mixed=false;
+  function put(d){if(!d)return;if(date&&date!==d)mixed=true;date=date||d}
+  doc.querySelectorAll('time[datetime]').forEach(function(e){if(/販売開始/.test(e.parentElement?e.parentElement.textContent:''))put(e.getAttribute('datetime').slice(0,10))});
+  (doc.body.textContent.match(new RegExp(DATE_RE.source,'g'))||[]).forEach(function(x){put(findDate(x))});
+  return {title:title,park:park,date:mixed?'':date};
+}
+function extract(doc,loc,info){
+  var path=loc.pathname,own=info||pageInfo(doc,loc);
+  var park=own.park,title=own.title,h1=doc.querySelector('h1');
+  var items=[],seen={},cur=info?info.date:'';
   var single=path.match(/^\/goods\/(\d+)\/?$/);
   if(single){
     var main=doc.querySelector('main')||doc.body;
@@ -33,7 +48,7 @@ function extract(doc,loc){
     var shops=text.split('販売店舗')[1]||'';
     var l=/東京ディズニーランド/.test(shops),s=/東京ディズニーシー/.test(shops);
     var og=doc.querySelector('meta[property="og:image"]');
-    if(pm&&title)items.push({id:single[1],name:title,price:Number(pm[1].replace(/,/g,'')),imageUrl:og?og.content:'',officialUrl:loc.origin+'/goods/'+single[1]+'/',releaseDate:'',park:l&&s?'共通':l?'TDL':s?'TDS':park,series:'',isNew:!!(h1&&/NEW/.test(h1.textContent))});
+    if(pm&&title)items.push({id:single[1],name:title,price:Number(pm[1].replace(/,/g,'')),imageUrl:og?og.content:'',officialUrl:loc.origin+'/goods/'+single[1]+'/',releaseDate:findDate(text),park:l&&s?'共通':l?'TDL':s?'TDS':park,series:'',isNew:!!(h1&&/NEW/.test(h1.textContent))});
     return {title:title,items:items};
   }
   var w=doc.createTreeWalker(doc.body,1),n;
@@ -43,20 +58,20 @@ function extract(doc,loc){
       if(/^\d{4}-\d{2}-\d{2}/.test(dt)&&/販売開始/.test(n.parentElement?n.parentElement.textContent:''))cur=dt.slice(0,10);
       continue;
     }
-    if(n.children.length<=2&&(n.textContent||'').length<80){
-      var m=(n.textContent||'').match(DATE_RE);
-      if(m)cur=m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+    if(n.children.length<=2&&(n.textContent||'').length<80&&!n.closest('a')){
+      var fd=findDate(n.textContent);
+      if(fd)cur=fd;
     }
     if(n.tagName!=='A')continue;
     var g=(n.href||'').match(/tokyodisneyresort\.jp\/goods\/(\d+)\/?(?:[?#].*)?$/);
     if(!g||seen[g[1]])continue;
-    var nm=n.querySelector('.linkText, h4, h3');
+    var nm=n.querySelector('.linkText, h4, h3')||[].filter.call(n.querySelectorAll('p'),function(e){return clean(e.textContent)&&!/price|text/.test(e.className)&&!/¥/.test(e.textContent)})[0];
     var pe=n.querySelector('.price')||n;
     var p=(pe.textContent||'').match(/¥\s*([\d,]+)/);
     var im=n.querySelector('img');
     if(!nm||!p)continue;
     seen[g[1]]=1;
-    items.push({id:g[1],name:clean(nm.textContent),price:Number(p[1].replace(/,/g,'')),imageUrl:im?(im.currentSrc||im.src):'',officialUrl:loc.origin+'/goods/'+g[1]+'/',releaseDate:cur,park:park,series:title,isNew:!!n.querySelector('.new')});
+    items.push({id:g[1],name:clean(nm.textContent),price:Number(p[1].replace(/,/g,'')),imageUrl:im?(im.currentSrc||im.src):'',officialUrl:loc.origin+'/goods/'+g[1]+'/',releaseDate:findDate(n.textContent)||cur,park:park,series:title,isNew:!!n.querySelector('.new')});
   }
   return {title:title,items:items};
 }
@@ -87,56 +102,111 @@ window.addEventListener('message',function(e){
 });
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function getDoc(u){var r=await fetch(u,{credentials:'same-origin'});if(!r.ok)throw new Error(String(r.status));return new DOMParser().parseFromString(await r.text(),'text/html')}
+function frameUrls(doc){var o=[];doc.querySelectorAll('iframe[src*="/iframe/goods/"]').forEach(function(f){var u=new URL(f.getAttribute('src'),location.origin);if(u.origin===location.origin&&o.indexOf(u.href)<0)o.push(u.href)});return o}
+function subPages(doc,base){
+  var o=[],dir=new URL('.',base).pathname;
+  if(dir.indexOf('/treasure/')!==0)return o;
+  doc.querySelectorAll('a[href]').forEach(function(a){
+    var u;try{u=new URL(a.getAttribute('href'),base)}catch(e){return}
+    if(u.origin!==location.origin||u.pathname.indexOf(dir)!==0||u.pathname===base.pathname)return;
+    if(/\/goods[^\/]*\.html$|\/goods\/([^\/]*\.html)?$/.test(u.pathname)&&o.indexOf(u.pathname)<0)o.push(u.pathname);
+  });
+  return o;
+}
+function newStore(){return {all:{},order:[]}}
+function addItems(st,items){
+  items.forEach(function(g){
+    var c=st.all[g.id];
+    if(!c){st.all[g.id]=g;st.order.push(g.id);return}
+    if(g.park&&c.park!==g.park)c.park=c.park?'共通':g.park;
+    if(!c.releaseDate)c.releaseDate=g.releaseDate;
+  });
+}
+function listOf(st){return st.order.map(function(id){return st.all[id]})}
+async function crawl(queue,st){
+  var seen={},done=0,fail=0;
+  queue.forEach(function(q){seen[q.path]=1});
+  while(queue.length){
+    if(cancelled)return -1;
+    var q=queue.shift();
+    say('まとめて取り込み中… '+(done+1)+' / '+(done+1+queue.length)+' ページ（ここまで '+st.order.length+'件）。この画面を開いたままお待ちください。');
+    try{
+      var u=new URL(q.path,location.origin);
+      var d=await getDoc(u.href);
+      var info=pageInfo(d,u);
+      if(q.detail)info.park=q.park;else if(!info.park)info.park=q.park;
+      addItems(st,extract(d,u,info).items);
+      var fs=frameUrls(d);
+      for(var i=0;i<fs.length;i++){
+        await sleep(1200);
+        if(cancelled)return -1;
+        addItems(st,extract(await getDoc(fs[i]),new URL(fs[i]),info).items);
+      }
+      if(!q.sub)subPages(d,u).forEach(function(p){if(!seen[p]){seen[p]=1;queue.push({path:p,park:info.park,sub:true})}});
+    }catch(e){fail++}
+    done++;
+    if(queue.length)await sleep(1200);
+  }
+  return fail;
+}
+function finish(title,st,fail){
+  if(fail<0)return;
+  if(!st.order.length){say('商品が見つかりませんでした。'+(fail?'（読めなかったページ '+fail+'件）':''));show(bBulk,true);return}
+  setPayload(title,listOf(st));
+  show(bCopy,true);show(bOpen,true);
+  say(st.order.length+'件の商品をそろえました'+(fail?'（読めなかったページ '+fail+'件）':'')+'。「アプリを開く」を押すと取り込めます。');
+}
 async function bulk(){
   cancelled=false;show(bBulk,false);show(bOpen,false);show(bCopy,false);
-  var feats=[],have={},all={},order=[],fail=0;
+  var queue=[],by={},st=newStore();
   try{
     for(var li=0;li<2;li++){
-      var lp=li?'/tds/goods.html':'/tdl/goods.html';
+      var lp=li?'/tds/goods.html':'/tdl/goods.html',pk=li?'TDS':'TDL';
       say('特集ページの一覧を読んでいます…（'+(li?'シー':'ランド')+'）');
       var ld=await getDoc(lp);
-      ld.querySelectorAll('a[href*="/goods/detail/"]').forEach(function(a){var u=new URL(a.getAttribute('href'),location.origin);u.hash='';u.search='';if(!have[u.href]){have[u.href]=1;feats.push(u.href)}});
+      ld.querySelectorAll('a[href]').forEach(function(a){
+        var u;try{u=new URL(a.getAttribute('href'),location.origin)}catch(e){return}
+        var dt=u.pathname.match(/\/goods\/detail\/(\d+)/);
+        if(u.origin!==location.origin||!(dt||u.pathname.indexOf('/treasure/')===0)||/\/tdrapp|\/bbb\/|\/frozenselection\//.test(u.pathname))return;
+        var key=dt?dt[1]:u.pathname;
+        if(by[key]){if(by[key].park!==pk)by[key].park='共通';return}
+        by[key]={path:u.pathname,park:pk,detail:!!dt};queue.push(by[key]);
+      });
       await sleep(1000);
     }
   }catch(e){say('特集ページの一覧を読めませんでした。少し待ってからもう一度押してください。');show(bBulk,true);return}
-  if(!feats.length){say('特集ページが見つかりませんでした。公式サイトの作りが変わった可能性があります。');return}
-  for(var i=0;i<feats.length;i++){
-    if(cancelled)return;
-    say('まとめて取り込み中… '+(i+1)+' / '+feats.length+' ページ（ここまで '+order.length+'件）');
-    try{
-      var u=new URL(feats[i]);
-      var r2=extract(await getDoc(u.href),u);
-      r2.items.forEach(function(g){var cur=all[g.id];if(!cur){all[g.id]=g;order.push(g.id)}else{if(cur.park&&g.park&&cur.park!==g.park)cur.park='共通';if(!cur.releaseDate&&g.releaseDate)cur.releaseDate=g.releaseDate}});
-    }catch(e){fail++}
-    if(i<feats.length-1)await sleep(1200);
+  if(!queue.length){say('特集ページが見つかりませんでした。公式サイトの作りが変わった可能性があります。');return}
+  finish('ランド・シーのグッズまとめ',st,await crawl(queue,st));
+}
+async function onePage(){
+  show(bBulk,false);show(bOpen,false);show(bCopy,false);
+  var info=pageInfo(document,location),st=newStore(),fail=0,fs=frameUrls(document),subs=subPages(document,location);
+  say('このページの商品を読んでいます…');
+  for(var i=0;i<fs.length;i++){
+    try{addItems(st,extract(await getDoc(fs[i]),new URL(fs[i]),info).items)}catch(e){fail++}
+    await sleep(500);
   }
-  if(cancelled)return;
-  if(!order.length){say('商品が見つかりませんでした。');show(bBulk,true);return}
-  setPayload('ランド・シーのおすすめグッズ（'+feats.length+'特集）',order.map(function(id){return all[id]}));
-  show(bCopy,true);show(bOpen,true);
-  say(order.length+'件の商品をそろえました'+(fail?'（読めなかったページ '+fail+'件）':'')+'。「アプリを開く」を押すと取り込めます。');
+  if(!st.order.length&&!fs.length&&subs.length)fail=await crawl(subs.map(function(p){return {path:p,park:info.park,sub:true}}),st);
+  if(st.order.length||fail){finish(info.title,st,fail);return}
+  show(bBulk,true);
+  if(info.date&&info.date>today)say('このページのグッズは '+info.date.replace(/-/g,'/')+' 発売予定ですが、価格付きの商品一覧はまだ載っていません。日を置いて、もう一度このページで押してください。');
+  else say('このページには価格付きの商品一覧がありません。ランド・シーのグッズをまとめて取り込みますか？（2分ほどかかります）');
 }
 btn('閉じる',function(){cancelled=true;ov.remove()});
 var bCopy=btn('コピーする',function(){copy(true)});
 var bOpen=btn('アプリを開く',open1,true);
-var bBulk=btn('ランド・シーの全特集をまとめて取り込む',function(){bulk()});
+var bBulk=btn('ランド・シーのグッズをまとめて取り込む',function(){bulk()});
 document.body.appendChild(ov);
 var isList=/^\/(tdl|tds)\/goods(\.html|\/)?$/.test(location.pathname);
-var r=extract(document,location);
-if(r.items.length&&!isList){
-  setPayload(r.title,r.items);
-  copy(false);
-  open1();
-}else{
-  show(bCopy,false);show(bOpen,false);
-  if(isList)bulk();
-  else{
-    var tm=null,te=document.querySelectorAll('time[datetime]');
-    for(var k=0;k<te.length;k++){if(/販売開始/.test(te[k].parentElement?te[k].parentElement.textContent:'')){tm=te[k].getAttribute('datetime').slice(0,10);break}}
-    if(!tm){var dm=(document.body.innerText||'').match(/販売開始(?:予定)?日\s*[：:]\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/);if(dm)tm=dm[1]+'-'+pad(dm[2])+'-'+pad(dm[3])}
-    if(tm&&tm>today)say('このページのグッズは '+tm.replace(/-/g,'/')+' 発売予定です。公式サイトでは、価格付きの商品一覧が発売のおよそ2日前に公開されるため、今は取り込める商品がありません。公開されたら、もう一度このページで押してください。');
-    else say('このページには価格付きの商品一覧がありません。ランド・シーのおすすめグッズをまとめて取り込みますか？（20〜30秒ほどかかります）');
-  }
+if(isList)bulk();
+else{
+  var now=newStore(),inf=pageInfo(document,location);
+  addItems(now,extract(document,location,/^\/goods\/\d+/.test(location.pathname)?null:inf).items);
+  document.querySelectorAll('iframe[src*="/iframe/goods/"]').forEach(function(f){
+    try{if(f.contentDocument&&f.contentDocument.readyState==='complete')addItems(now,extract(f.contentDocument,new URL(f.src),inf).items)}catch(e){}
+  });
+  if(now.order.length){setPayload(inf.title,listOf(now));show(bBulk,false);copy(false);open1()}
+  else onePage();
 }
 })()`
 
