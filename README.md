@@ -37,27 +37,31 @@ GitHub Pages（無料）で公開し、スマホでもPCでも使えます。
 
 - **GitHub アカウント**（無料）… https://github.com/signup
 - **GitHub Desktop**（無料・おすすめ）… https://desktop.github.com/
-  ファイルをまとめて GitHub に上げるためのアプリです。黒い画面（ターミナル）を使わずに済みます。
+  ファイルをまとめて GitHub に上げるためのアプリです。ターミナルを使わずに済みます。
 
-> ブラウザの「Add file → Upload files」でも上げられますが、`.github` のような「.」で始まるフォルダは
+> ブラウザの **Add file → Upload files** でも上げられますが、`.github` のような「.」で始まるフォルダは
 > Mac の Finder で見えないことがあり、上げ忘れやすいので GitHub Desktop をおすすめします。
+
+GitHub と GitHub Desktop の画面は英語です。以下の手順では、画面に出るボタン名・メッセージを**英語のまま太字**で書いています。
 
 ---
 
 ## 2. GitHub にリポジトリを作ってファイルを上げる
 
-1. GitHub Desktop を開き、GitHub アカウントでサインインします。
-2. メニューの **File → Add Local Repository…** を選び、このフォルダ（`tdr-goods-app`）を選びます。
-3. 「このフォルダは Git リポジトリではありません」と表示されたら、**create a repository** を押します。
-   - Name: `tdr-goods-app`（好きな名前でOK。アプリのURLの一部になります）
-   - **Git Ignore は None のまま**（このフォルダに `.gitignore` がすでにあります）
+1. GitHub Desktop を開き、**Sign in to GitHub.com** から GitHub アカウントでサインインします。
+2. メニューの **File → Add Local Repository…** を選び、**Choose…** でこのフォルダ（`書類` の中の `tdr-goods-list`。`package.json` や `.github` が直下にあるフォルダ）を選びます。
+3. 「**This directory does not appear to be a Git repository.**」と表示されたら、その下の **create a repository** を押します。
+   - **Name**：`tdr-goods-list`（好きな名前でOK。アプリのURLの一部になります）
+   - **Git Ignore** は **None** のまま（このフォルダに `.gitignore` がすでにあります）
    - **Create Repository** を押します。
-4. 左下の Summary に「最初のコミット」などと入れて **Commit to main** を押します。
+4. 画面が切り替わり、中央に「**No local changes**」と出ていれば、ファイルは自動で記録（コミット）済みです。そのまま 5. へ進みます。
+   （左上の **History** タブを開くと **Initial commit** が1件あるはずです。）
+   もし左の **Changes** タブにファイルの一覧が出ている場合は、左側の一番下にある **Summary (required)** 欄に「最初のコミット」などと入れて、その下の青い **Commit to main** ボタンを押します。
 5. 上の **Publish repository** を押します。
-   - **「Keep this code private」のチェックを外します**（無料の GitHub Pages は公開リポジトリが必要です）。
+   - **Keep this code private** のチェックを**外します**（無料の GitHub Pages は公開リポジトリが必要です）。
    - **Publish Repository** を押します。
 
-これで `https://github.com/<あなたのユーザー名>/tdr-goods-app` にファイルが上がります。
+これで `https://github.com/<あなたのユーザー名>/tdr-goods-list` にファイルが上がります。
 
 ---
 
@@ -67,9 +71,9 @@ GitHub Pages（無料）で公開し、スマホでもPCでも使えます。
 2. 上のタブの **Settings** → 左メニューの **Pages** を開きます。
 3. **Build and deployment** の **Source** を **GitHub Actions** に変更します（保存ボタンはありません。選ぶだけでOK）。
 
-続けて、ワークフローがリポジトリに書き込めるか確認します（自動取得のコミットに必要）。
+続けて、ワークフローがリポジトリに書き込めるようにします（自動取得のコミットに必要）。
 
-4. **Settings** → **Actions** → **General** を開きます。
+4. **Settings** → 左メニューの **Actions** → **General** を開きます。
 5. いちばん下の **Workflow permissions** で **Read and write permissions** を選び、**Save** を押します。
 
 ---
@@ -82,12 +86,12 @@ GitHub Pages（無料）で公開し、スマホでもPCでも使えます。
 1. リポジトリの **Actions** タブを開きます。
 2. 左の一覧から **update-goods** を選びます。
 3. 右の **Run workflow** を押し、
-   - **「公式サイトからの取得を試す」のチェックを外して**（現在は取得できないため）
-   - 緑の **Run workflow** を押します。
-4. 1〜2分待つと緑のチェックになります。**deploy** の欄に表示されるURLがアプリのURLです。
-   `https://<あなたのユーザー名>.github.io/tdr-goods-app/`
+   - 「公式サイトからの取得を試す」のチェックを**外して**（現在は取得できないため。この項目だけは日本語で表示されます）
+   - 緑の **Run workflow** ボタンを押します。
+4. 1〜2分待つと緑のチェックになります。実行結果の **deploy** の欄に表示されるURLがアプリのURLです。
+   `https://<あなたのユーザー名>.github.io/tdr-goods-list/`
 
-スマホのホーム画面に追加しておくと、アプリのように使えます（Safari：共有 → ホーム画面に追加）。
+スマホのホーム画面に追加しておくと、アプリのように使えます（iPhone の Safari：共有 → ホーム画面に追加）。
 
 ---
 
@@ -172,11 +176,11 @@ GitHub Pages（無料）で公開し、スマホでもPCでも使えます。
 
 毎週失敗の通知が来ないよう、**週1回の実行は初期状態でオフ**です。オンにするには：
 
-1. **Settings** → **Secrets and variables** → **Actions** → **Variables** タブ
-2. **New repository variable** で、Name に `ENABLE_WEEKLY_SCRAPE`、Value に `true` を入れて保存
+1. リポジトリの **Settings** → 左メニューの **Secrets and variables** → **Actions** を開き、**Variables** タブを選びます。
+2. **New repository variable** を押し、**Name** に `ENABLE_WEEKLY_SCRAPE`、**Value** に `true` を入れて **Add variable** を押します。
 
 毎週月曜 9:00（日本時間）に取得を試し、差分があればコミットして再デプロイします。
-（GitHub の仕様で、リポジトリに60日間動きがないと定期実行が自動停止されることがあります。Actions 画面から再開できます。）
+（GitHub の仕様で、リポジトリに60日間動きがないと定期実行が自動停止されることがあります。**Actions** タブから再開できます。）
 
 ---
 
@@ -219,6 +223,7 @@ src/App.tsx                         画面全体・集計・絞り込み
 src/components/                     カード・集計・追加編集・取り込み/バックアップ
 src/bookmarklet.ts                  ブックマークレットのソース
 src/lib.ts                          型・保存・整形
+legacy/single-file-version.html     最初に作った1ファイル版（ブラウザで直接開いて使える。デプロイには含まれない）
 ```
 
 `vite.config.ts` は GitHub Actions 上で `GITHUB_REPOSITORY` を読み、Pages 用の `base`（`/<リポジトリ名>/`）と
