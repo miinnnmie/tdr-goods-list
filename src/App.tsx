@@ -9,7 +9,9 @@ import {
   isImportPayload,
   loadFilters,
   loadUserData,
+  mergeUserData,
   normalizeGoods,
+  replaceStamped,
   saveFilters,
   saveUserData,
   slashDate,
@@ -23,6 +25,13 @@ import {
   type ImportPayload,
   type UserData,
 } from './lib'
+import { SyncError, connect, loadSyncConfig, pull, push, saveSyncConfig, type SyncConfig } from './sync'
+
+export interface SyncState {
+  status: 'off' | 'syncing' | 'ok' | 'error'
+  at?: string
+  error?: string
+}
 
 const ACTIONS_URL = __REPO__ ? `https://github.com/${__REPO__}/actions/workflows/update-goods.yml` : ''
 const ALLOWED_ORIGINS = ['https://www.tokyodisneyresort.jp', 'https://tokyodisneyresort.jp']
@@ -77,6 +86,78 @@ export default function App() {
     if (!saveUserData(user)) showToast({ text: '端末に保存できませんでした（容量不足の可能性）。写真を減らすか、バックアップを書き出してください。' })
   }, [user, showToast])
   useEffect(() => saveFilters(filters), [filters])
+
+  // ---- 端末間同期（GitHub の非公開 Gist） ----
+  const [syncCfg, setSyncCfg] = useState<SyncConfig | null>(() => loadSyncConfig())
+  const [sync, setSync] = useState<SyncState>(() => ({ status: loadSyncConfig() ? 'syncing' : 'off' }))
+  const userRef = useRef(user)
+  userRef.current = user
+  const lastSynced = useRef('')
+  const busy = useRef(false)
+  const again = useRef(false)
+
+  const runSync = useCallback(async (cfg: SyncConfig | null) => {
+    if (!cfg) return
+    if (busy.current) {
+      again.current = true
+      return
+    }
+    busy.current = true
+    setSync((s) => ({ ...s, status: 'syncing' }))
+    try {
+      const local = userRef.current
+      const remote = await pull(cfg)
+      const merged = remote ? mergeUserData(local, remote) : local
+      const mergedJson = JSON.stringify(merged)
+      if (!remote || JSON.stringify(remote) !== mergedJson) await push(cfg, merged)
+      lastSynced.current = mergedJson
+      // 同期中に画面で変更があったら、その変更を消さないよう合わせ直してから反映
+      setUser((cur) => (cur === local ? merged : mergeUserData(cur, merged)))
+      if (userRef.current !== local) again.current = true
+      setSync({ status: 'ok', at: new Date().toISOString() })
+    } catch (e) {
+      setSync({ status: 'error', error: e instanceof SyncError ? e.message : '同期に失敗しました。' })
+    } finally {
+      busy.current = false
+      if (again.current) {
+        again.current = false
+        window.setTimeout(() => runSync(cfg), 300)
+      }
+    }
+  }, [])
+
+  // 起動時と、アプリに戻ってきたときに最新を取りに行く
+  useEffect(() => {
+    if (!syncCfg) return
+    runSync(syncCfg)
+    const onVisible = () => document.visibilityState === 'visible' && runSync(syncCfg)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', onVisible)
+    }
+  }, [syncCfg, runSync])
+
+  // 画面で変更したら少し待ってから保存
+  useEffect(() => {
+    if (!syncCfg || JSON.stringify(user) === lastSynced.current) return
+    const timer = window.setTimeout(() => runSync(syncCfg), 1500)
+    return () => clearTimeout(timer)
+  }, [user, syncCfg, runSync])
+
+  const connectSync = async (token: string) => {
+    const cfg = await connect(token, userRef.current)
+    saveSyncConfig(cfg)
+    setSyncCfg(cfg)
+    showToast({ text: '同期を始めました。ほかの端末でも同じトークンを登録してください。' })
+  }
+  const disconnectSync = () => {
+    saveSyncConfig(null)
+    setSyncCfg(null)
+    setSync({ status: 'off' })
+    showToast({ text: 'この端末の同期をやめました（データはこの端末に残っています）。' })
+  }
 
   // ブックマークレットからの受け取り（#import で開かれたとき）
   useEffect(() => {
@@ -140,23 +221,29 @@ export default function App() {
   const onDecision = useCallback((id: string, d: Decision) => {
     setUser((u) => {
       const cur = u.picks[id] ?? { quantity: 1 }
-      return { ...u, picks: { ...u.picks, [id]: { ...cur, decision: cur.decision === d ? undefined : d } } }
+      return { ...u, picks: { ...u.picks, [id]: { ...cur, decision: cur.decision === d ? undefined : d, t: Date.now() } } }
     })
   }, [])
   const onQuantity = useCallback((id: string, delta: number) => {
     setUser((u) => {
       const cur = u.picks[id] ?? { quantity: 1 }
-      return { ...u, picks: { ...u.picks, [id]: { ...cur, quantity: Math.max(1, cur.quantity + delta) } } }
+      return { ...u, picks: { ...u.picks, [id]: { ...cur, quantity: Math.max(1, cur.quantity + delta), t: Date.now() } } }
     })
   }, [])
   const onEdit = useCallback((item: Goods) => setEditing({ open: true, item }), [])
 
+  /** 「元に戻す」：以前の状態に、ほかの端末より新しい時刻を付けて戻す */
+  const undoTo = (before: UserData) => setUser((cur) => replaceStamped(before, cur))
+
   const saveItem = (g: Goods) => {
+    const item = { ...g, t: Date.now() }
     setUser((u) => {
-      const key = g.source === 'imported' ? 'imported' : 'manual'
+      const key = item.source === 'imported' ? 'imported' : 'manual'
       const arr = u[key]
-      const i = arr.findIndex((x) => x.id === g.id)
-      return { ...u, [key]: i >= 0 ? arr.map((x) => (x.id === g.id ? g : x)) : [g, ...arr] }
+      const i = arr.findIndex((x) => x.id === item.id)
+      const deleted = { ...u.deleted }
+      delete deleted[item.id]
+      return { ...u, deleted, [key]: i >= 0 ? arr.map((x) => (x.id === item.id ? item : x)) : [item, ...arr] }
     })
     setEditing({ open: false, item: null })
     showToast({ text: editing.item ? '保存しました' : '追加しました' })
@@ -164,43 +251,45 @@ export default function App() {
 
   const deleteItem = (g: Goods) => {
     const before = user
-    setUser((u) => ({ ...u, imported: u.imported.filter((x) => x.id !== g.id), manual: u.manual.filter((x) => x.id !== g.id) }))
+    setUser((u) => ({
+      ...u,
+      imported: u.imported.filter((x) => x.id !== g.id),
+      manual: u.manual.filter((x) => x.id !== g.id),
+      deleted: { ...u.deleted, [g.id]: Date.now() },
+    }))
     setEditing({ open: false, item: null })
-    showToast({ text: `「${g.name}」を削除しました`, undo: () => setUser(before) })
+    showToast({ text: `「${g.name}」を削除しました`, undo: () => undoTo(before) })
   }
 
   const importPayload = (p: ImportPayload) => {
     const before = user
+    const now = Date.now()
     const prev = new Map(user.imported.map((g) => [g.id, g]))
     const officialIds = new Set(official.map((g) => g.id))
     const incoming = p.items
-      .map((x) => normalizeGoods({ ...x, firstSeen: prev.get(String(x.id))?.firstSeen ?? today() } as Goods & Record<string, unknown>, 'imported'))
+      .map((x) => normalizeGoods({ ...x, firstSeen: prev.get(String(x.id))?.firstSeen ?? today(), t: now } as Goods & Record<string, unknown>, 'imported'))
       .filter((g): g is Goods => !!g && !g.id.startsWith('manual_'))
     const added = incoming.filter((g) => !prev.has(g.id) && !officialIds.has(g.id)).length
     setUser((u) => {
       const map = new Map(u.imported.map((g) => [g.id, g]))
-      for (const g of incoming) map.set(g.id, { ...map.get(g.id), ...g, memo: map.get(g.id)?.memo ?? g.memo })
-      return { ...u, imported: [...map.values()], importedAt: new Date().toISOString() }
+      const deleted = { ...u.deleted }
+      for (const g of incoming) {
+        map.set(g.id, { ...map.get(g.id), ...g, memo: map.get(g.id)?.memo ?? g.memo })
+        delete deleted[g.id]
+      }
+      return { ...u, deleted, imported: [...map.values()], importedAt: new Date().toISOString() }
     })
     setPending(null)
     setDataOpen(false)
-    showToast({ text: `${incoming.length}件を取り込みました（新規${added}件）`, undo: () => setUser(before) })
+    showToast({ text: `${incoming.length}件を取り込みました（新規${added}件）`, undo: () => undoTo(before) })
   }
 
   const restore = (d: UserData, mode: 'merge' | 'replace') => {
     const before = user
-    if (mode === 'replace') setUser(d)
-    else
-      setUser((u) => {
-        const merge = (a: Goods[], b: Goods[]) => {
-          const m = new Map(a.map((g) => [g.id, g]))
-          b.forEach((g) => m.set(g.id, g))
-          return [...m.values()]
-        }
-        return { ...u, picks: { ...u.picks, ...d.picks }, imported: merge(u.imported, d.imported), manual: merge(u.manual, d.manual) }
-      })
+    if (mode === 'replace') setUser((cur) => replaceStamped(d, cur))
+    else setUser((u) => mergeUserData(u, replaceStamped(d, d))) // バックアップ側を新しい扱いにして上書き
     setDataOpen(false)
-    showToast({ text: 'バックアップを読み込みました', undo: () => setUser(before) })
+    showToast({ text: 'バックアップを読み込みました', undo: () => undoTo(before) })
   }
 
   const setF = <K extends keyof Filters>(k: K, v: Filters[K]) => setFilters((f) => ({ ...f, [k]: v }))
@@ -230,6 +319,9 @@ export default function App() {
                 データを手動更新する
               </a>
             )}
+            <button type="button" onClick={() => openData('sync')} className="min-h-11 rounded-full border-2 border-white/70 px-4 text-sm font-bold">
+              {syncCfg ? '同期中' : '端末間の同期'}
+            </button>
             <button type="button" onClick={() => openData('backup')} className="min-h-11 rounded-full border-2 border-white/70 px-4 text-sm font-bold">
               バックアップ
             </button>
@@ -237,7 +329,11 @@ export default function App() {
         </div>
       </header>
 
-      <Summary totals={totals} updatedAt={updatedAt} importedAt={user.importedAt} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
+      <Summary totals={totals} updatedAt={updatedAt} importedAt={user.importedAt} active={filters.decision}
+        onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)}
+        sync={sync}
+        onSyncClick={() => openData('sync')}
+      />
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
         <div className="flex flex-wrap items-center gap-2 pt-4">
@@ -366,6 +462,7 @@ export default function App() {
         onImport={importPayload}
         onDiscardPending={() => setPending(null)}
         onRestore={restore}
+        syncProps={{ sync, connected: !!syncCfg, onConnect: connectSync, onDisconnect: disconnectSync, onSyncNow: () => runSync(syncCfg) }}
       />
     </div>
   )

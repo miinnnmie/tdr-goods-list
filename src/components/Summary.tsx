@@ -1,3 +1,4 @@
+import type { SyncState } from '../App'
 import { formatDateTime, yen, type Decision, type Filters } from '../lib'
 
 export interface Totals {
@@ -12,9 +13,13 @@ interface Props {
   importedAt?: string
   active: Filters['decision']
   onPick: (d: Decision) => void
+  sync: SyncState
+  onSyncClick: () => void
 }
 
-export function Summary({ totals, updatedAt, importedAt, active, onPick }: Props) {
+export function Summary({ totals, updatedAt, importedAt, active, onPick, sync, onSyncClick }: Props) {
+  const syncLabel =
+    sync.status === 'syncing' ? '同期中…' : sync.status === 'ok' ? `同期済み ${formatDateTime(sync.at).slice(-5)}` : sync.status === 'error' ? '同期エラー（タップで詳細）' : ''
   const tile = (k: Decision, label: string, cls: string) => {
     const t = totals[k]
     const on = active === k
@@ -48,6 +53,11 @@ export function Summary({ totals, updatedAt, importedAt, active, onPick }: Props
           <span>未分類 {totals.none}点</span>
           <span>商品データ更新 {formatDateTime(updatedAt)}</span>
           {importedAt && <span>最終取り込み {formatDateTime(importedAt)}</span>}
+          {syncLabel && (
+            <button type="button" onClick={onSyncClick} className={`underline underline-offset-2 ${sync.status === 'error' ? 'font-bold text-buy' : ''}`}>
+              {syncLabel}
+            </button>
+          )}
         </p>
       </div>
     </section>

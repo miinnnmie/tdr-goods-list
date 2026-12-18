@@ -17,6 +17,8 @@ export interface Goods {
   removedAt?: string
   memo?: string
   source: Source
+  /** 最後に変更した時刻（ミリ秒）。端末間同期で新しい方を残すのに使う */
+  t?: number
 }
 
 export interface Announcement {
@@ -35,15 +37,19 @@ export interface GoodsFile {
 export interface Pick {
   decision?: Decision
   quantity: number
+  /** 最後に変更した時刻（ミリ秒） */
+  t?: number
 }
 
-/** localStorage に保存するユーザーデータ（JSONバックアップもこの形） */
+/** localStorage に保存するユーザーデータ（JSONバックアップ・端末間同期もこの形） */
 export interface UserData {
   app: 'tdr-goods-list'
   version: 1
   picks: Record<string, Pick>
   imported: Goods[]
   manual: Goods[]
+  /** 削除した商品ID → 削除した時刻。同期で別端末から復活しないようにする */
+  deleted: Record<string, number>
   importedAt?: string
 }
 
@@ -111,11 +117,66 @@ export function normalizeGoods(o: Partial<Goods> & Record<string, unknown>, sour
     removedAt: o.removedAt ? String(o.removedAt) : undefined,
     memo: o.memo ? String(o.memo) : undefined,
     source,
+    t: stamp(o.t),
   }
 }
 
+const stamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0)
+
 export function emptyUserData(): UserData {
-  return { app: 'tdr-goods-list', version: 1, picks: {}, imported: [], manual: [] }
+  return { app: 'tdr-goods-list', version: 1, picks: {}, imported: [], manual: [], deleted: {} }
+}
+
+/**
+ * 2つのユーザーデータを合わせる（端末間同期用）。
+ * 振り分け・個数は商品ごとに、商品は ID ごとに、変更時刻 t が新しい方を残す。
+ * 削除した商品は、削除時刻より後に変更されていなければ消えたままにする。
+ */
+export function mergeUserData(a: UserData, b: UserData): UserData {
+  const deleted: Record<string, number> = { ...a.deleted }
+  for (const [id, t] of Object.entries(b.deleted)) deleted[id] = Math.max(deleted[id] ?? 0, t)
+
+  const picks: Record<string, Pick> = { ...a.picks }
+  for (const [id, p] of Object.entries(b.picks)) {
+    const cur = picks[id]
+    if (!cur || (p.t ?? 0) > (cur.t ?? 0)) picks[id] = p
+  }
+
+  const list = (x: Goods[], y: Goods[]) => {
+    const m = new Map(x.map((g) => [g.id, g]))
+    for (const g of y) {
+      const cur = m.get(g.id)
+      if (!cur || (g.t ?? 0) > (cur.t ?? 0)) m.set(g.id, g)
+    }
+    return [...m.values()].filter((g) => !((deleted[g.id] ?? 0) >= (g.t ?? 0) && deleted[g.id] !== undefined))
+  }
+
+  const importedAt = [a.importedAt, b.importedAt].filter(Boolean).sort().pop()
+  return { app: 'tdr-goods-list', version: 1, picks, imported: list(a.imported, b.imported), manual: list(a.manual, b.manual), deleted, importedAt }
+}
+
+/**
+ * 「元に戻す」やバックアップの置き換えで、データを丸ごと差し替えるときに使う。
+ * 差し替え後の内容がほかの端末より新しい扱いになるよう時刻を付け直し、
+ * 差し替えで消える商品は削除扱いにする。
+ */
+export function replaceStamped(next: UserData, current: UserData): UserData {
+  const now = Date.now()
+  const keep = new Set([...next.imported, ...next.manual].map((g) => g.id))
+  const deleted: Record<string, number> = { ...current.deleted, ...next.deleted }
+  for (const g of [...current.imported, ...current.manual]) if (!keep.has(g.id)) deleted[g.id] = now
+  for (const id of keep) delete deleted[id]
+  const picks: Record<string, Pick> = {}
+  for (const id of new Set([...Object.keys(current.picks), ...Object.keys(next.picks)])) {
+    picks[id] = { ...(next.picks[id] ?? { quantity: 1 }), t: now }
+  }
+  return {
+    ...next,
+    picks,
+    imported: next.imported.map((g) => ({ ...g, t: now + 1 })),
+    manual: next.manual.map((g) => ({ ...g, t: now + 1 })),
+    deleted,
+  }
 }
 
 export function parseUserData(raw: unknown): UserData {
@@ -126,8 +187,11 @@ export function parseUserData(raw: unknown): UserData {
     for (const [id, p] of Object.entries(r.picks)) {
       const q = Math.max(1, Math.floor(Number((p as Pick)?.quantity) || 1))
       const dec = (p as Pick)?.decision
-      d.picks[id] = { quantity: q, decision: dec === 'buy' || dec === 'maybe' ? dec : undefined }
+      d.picks[id] = { quantity: q, decision: dec === 'buy' || dec === 'maybe' ? dec : undefined, t: stamp((p as Pick)?.t) }
     }
+  }
+  if (r.deleted && typeof r.deleted === 'object') {
+    for (const [id, t] of Object.entries(r.deleted)) if (stamp(t)) d.deleted[id] = stamp(t)
   }
   d.imported = (Array.isArray(r.imported) ? r.imported : []).map((g) => normalizeGoods(g as Goods & Record<string, unknown>, 'imported')).filter((g): g is Goods => !!g)
   d.manual = (Array.isArray(r.manual) ? r.manual : []).map((g) => normalizeGoods(g as Goods & Record<string, unknown>, 'manual')).filter((g): g is Goods => !!g)

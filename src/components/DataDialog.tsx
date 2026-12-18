@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildBookmarklet } from '../bookmarklet'
 import { isImportPayload, parseUserData, today, yen, type ImportPayload, type UserData } from '../lib'
 import { Modal, btn, field } from './Modal'
+import { SyncPanel, type SyncProps } from './SyncPanel'
 
-export type DataTab = 'import' | 'backup'
+export type DataTab = 'import' | 'backup' | 'sync'
 
 interface Props {
   open: boolean
@@ -15,6 +16,7 @@ interface Props {
   onImport: (p: ImportPayload) => void
   onDiscardPending: () => void
   onRestore: (d: UserData, mode: 'merge' | 'replace') => void
+  syncProps: SyncProps
 }
 
 const OFFICIAL_LISTS = [
@@ -22,7 +24,7 @@ const OFFICIAL_LISTS = [
   { label: 'シーのおすすめグッズ', url: 'https://www.tokyodisneyresort.jp/tds/goods.html' },
 ]
 
-export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport, onDiscardPending, onRestore }: Props) {
+export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport, onDiscardPending, onRestore, syncProps }: Props) {
   const appUrl = typeof location !== 'undefined' ? location.origin + import.meta.env.BASE_URL : ''
   const bookmarklet = useMemo(() => buildBookmarklet(appUrl), [appUrl])
   const linkRef = useRef<HTMLAnchorElement>(null)
@@ -122,9 +124,10 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
   )
 
   return (
-    <Modal open={open} title="データの取り込み・バックアップ" onClose={onClose}>
+    <Modal open={open} title="データの取り込み・同期・バックアップ" onClose={onClose}>
       <div className="flex gap-1.5" role="tablist">
-        {tabBtn('import', '公式サイトから取り込み')}
+        {tabBtn('import', '取り込み')}
+        {tabBtn('sync', '同期')}
         {tabBtn('backup', 'バックアップ')}
       </div>
 
@@ -255,6 +258,8 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           </section>
         </div>
       )}
+      {tab === 'sync' && <SyncPanel {...syncProps} />}
+
       {msg && (
         <p role="status" className="rounded-xl bg-soft px-3 py-2 text-sm font-bold">
           {msg}
