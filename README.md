@@ -272,6 +272,7 @@ src/App.tsx                         画面全体・集計・絞り込み
 src/components/                     カード・集計・追加編集・取り込み/バックアップ
 src/bookmarklet.ts                  ブックマークレットのソース
 src/lib.ts                          型・保存・整形・同期の合体処理
+src/autoUpdate.ts                   新しい版が公開されたら自動で読み直す
 src/category.ts                     商品名から種類（衣類・文房具など）を決める言葉の一覧
 src/sync.ts                         端末間同期（GitHub Gist の読み書き）
 legacy/single-file-version.html     最初に作った1ファイル版（ブラウザで直接開いて使える。デプロイには含まれない）
