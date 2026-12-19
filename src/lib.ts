@@ -269,7 +269,7 @@ export interface Filters {
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
   /** スマホで横に並べる数（パソコンは画面の幅で決まる） */
-  cols: 2 | 3
+  cols: 2 | 3 | 4
 }
 export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new', cols: 3 }
 

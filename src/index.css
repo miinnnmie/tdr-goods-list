@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 /* カードを大きく見せる条件：パソコンなど幅の広い画面、またはスマホで2列を選んだとき */
+/* スマホで4列のとき（カードがとても細い） */
+@custom-variant narrow {
+  @media (width < 40rem) {
+    [data-cols='4'] & {
+      @slot;
+    }
+  }
+}
 @custom-variant wide {
   @media (width >= 40rem) {
     @slot;

@@ -390,9 +390,9 @@ export default function App() {
       </h2>
       <div className="flex min-h-12 items-center justify-between px-5 sm:hidden" role="group" aria-label="横に並べる数">
         表示
-        <span className="grid grid-cols-2 rounded-lg bg-soft p-1 text-sm">
-          {([2, 3] as const).map((n) => (
-            <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-4 ${filters.cols === n ? 'bg-white font-bold text-buy shadow-sm' : ''}`}>
+        <span className="grid grid-cols-3 rounded-lg bg-soft p-1 text-sm">
+          {([2, 3, 4] as const).map((n) => (
+            <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-3 ${filters.cols === n ? 'bg-white font-bold text-buy shadow-sm' : ''}`}>
               {n}列
             </button>
           ))}
@@ -515,7 +515,7 @@ export default function App() {
         ) : visible.length === 0 ? (
           <p className="py-16 text-center text-sub">条件に合うものがありません。</p>
         ) : (
-          <div data-cols={filters.cols} className="grid grid-cols-3 gap-2 data-[cols='2']:grid-cols-2 data-[cols='2']:gap-2.5 sm:grid-cols-4! sm:gap-4! lg:grid-cols-5!">
+          <div data-cols={filters.cols} className="grid grid-cols-3 gap-2 data-[cols='2']:grid-cols-2 data-[cols='2']:gap-2.5 data-[cols='4']:grid-cols-4 data-[cols='4']:gap-1.5 sm:grid-cols-4! sm:gap-4! lg:grid-cols-5!">
             {visible.map((g) => (
               <GoodsCard key={g.id} item={g} pick={pickOf(g.id)} onDecision={onDecision} onQuantity={onQuantity} onEdit={onEdit} />
             ))}
