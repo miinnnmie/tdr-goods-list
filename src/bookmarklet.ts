@@ -116,7 +116,8 @@ function extractFood(doc,info){
 function read(doc,loc,info,kind){
   return (kind==='food'?[]:extract(doc,loc,info).items).concat(kind==='goods'?[]:extractFood(doc,info||pageInfo(doc,loc)));
 }
-if(APP==='__TEST__'){window.__tdrExtract=extract;window.__tdrFood=extractFood;window.__tdrInfo=pageInfo;return}
+var fails=[];
+if(APP==='__TEST__'){window.__tdrExtract=extract;window.__tdrFood=extractFood;window.__tdrInfo=pageInfo;window.__tdr={fails:fails,newStore:newStore,listOf:listOf,listQueue:listQueue,crawl:crawl};return}
 if(!/(^|\.)tokyodisneyresort\.jp$/.test(location.hostname)){alert('東京ディズニーリゾート公式サイトのグッズかフードのページを開いてから実行してください。');return}
 var payload=null,json='',sent=false,cancelled=false,origin=new URL(APP).origin;
 function setPayload(title,items){payload={type:'tdr-goods-import',version:1,page:location.href,title:title,items:items};json=JSON.stringify(payload)}
@@ -127,7 +128,7 @@ var msg=document.createElement('div');ov.appendChild(msg);
 var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';ov.appendChild(row);
 function btn(t,f,main){var b=document.createElement('button');b.textContent=t;b.style.cssText='min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #d81b60;font-weight:bold;cursor:pointer;'+(main?'background:#d81b60;color:#fff':'background:#fff;color:#d81b60');b.onclick=f;row.appendChild(b);return b}
 function show(b,on){b.style.display=on?'':'none'}
-function say(t){msg.textContent=t}
+function say(t){if(msg)msg.textContent=t}
 function copy(loud){if(!payload)return;try{navigator.clipboard.writeText(json).then(function(){if(loud)say(payload.items.length+'件をコピーしました。アプリの「取り込み」→「貼り付けて取り込む」に貼り付けてください。')},function(){if(loud)say('コピーできませんでした。')})}catch(e){}}
 function open1(){
   if(!payload)return;
@@ -189,7 +190,7 @@ async function crawl(queue,st,kind){
         addItems(st,read(await getDoc(fs[i]),new URL(fs[i]),info,kind));
       }
       if(!q.sub)subPages(d,u,kind).forEach(function(p){if(!seen[p]){seen[p]=1;queue.push({path:p,park:info.park,sub:true})}});
-    }catch(e){fail++}
+    }catch(e){fail++;fails.push([q.path,String(e&&e.message||e)]);if(/^(403|429|503)$/.test(e&&e.message))queue.length=0}
     done++;
     if(queue.length)await sleep(1200);
   }
@@ -202,25 +203,30 @@ function finish(title,st,fail){
   show(bCopy,true);show(bOpen,true);
   say(st.order.length+'件の商品をそろえました'+(fail?'（読めなかったページ '+fail+'件）':'')+'。「アプリを開く」を押すと取り込めます。');
 }
+async function listQueue(kind){
+  var food=kind==='food',queue=[],by={};
+  for(var li=0;li<2;li++){
+    var lp=(li?'/tds/':'/tdl/')+kind+'.html',pk=li?'TDS':'TDL';
+    say('特集ページの一覧を読んでいます…（'+(li?'シー':'ランド')+'）');
+    var ld=await getDoc(lp);
+    ld.querySelectorAll('a[href]').forEach(function(a){
+      var u;try{u=new URL(a.getAttribute('href'),location.origin)}catch(e){return}
+      var dt=u.pathname.match(food?/\/food\/detail\/(\d+)/:/\/goods\/detail\/(\d+)/)||(food&&u.pathname.match(/\/(td[ls]\/food\/popcorn)\.html$/));
+      if(u.origin!==location.origin||!(dt||u.pathname.indexOf('/treasure/')===0||(food&&u.pathname.indexOf('/special/')===0))||/\/tdrapp|\/bbb\/|\/frozenselection\//.test(u.pathname))return;
+      var key=dt?dt[1]:u.pathname;
+      if(by[key]){if(by[key].park!==pk)by[key].park='共通';return}
+      by[key]={path:u.pathname,park:pk,detail:!!dt};queue.push(by[key]);
+    });
+    await sleep(1000);
+  }
+  return queue;
+}
 async function bulk(kind){
   var food=kind==='food';
   cancelled=false;bulkBtns(false);show(bOpen,false);show(bCopy,false);
-  var queue=[],by={},st=newStore();
+  var queue=[],st=newStore();
   try{
-    for(var li=0;li<2;li++){
-      var lp=(li?'/tds/':'/tdl/')+kind+'.html',pk=li?'TDS':'TDL';
-      say('特集ページの一覧を読んでいます…（'+(li?'シー':'ランド')+'）');
-      var ld=await getDoc(lp);
-      ld.querySelectorAll('a[href]').forEach(function(a){
-        var u;try{u=new URL(a.getAttribute('href'),location.origin)}catch(e){return}
-        var dt=u.pathname.match(food?/\/food\/detail\/(\d+)/:/\/goods\/detail\/(\d+)/)||(food&&u.pathname.match(/\/(td[ls]\/food\/popcorn)\.html$/));
-        if(u.origin!==location.origin||!(dt||u.pathname.indexOf('/treasure/')===0||(food&&u.pathname.indexOf('/special/')===0))||/\/tdrapp|\/bbb\/|\/frozenselection\//.test(u.pathname))return;
-        var key=dt?dt[1]:u.pathname;
-        if(by[key]){if(by[key].park!==pk)by[key].park='共通';return}
-        by[key]={path:u.pathname,park:pk,detail:!!dt};queue.push(by[key]);
-      });
-      await sleep(1000);
-    }
+    queue=await listQueue(kind);
   }catch(e){say('特集ページの一覧を読めませんでした。少し待ってからもう一度押してください。');bulkBtns(true);return}
   if(!queue.length){say('特集ページが見つかりませんでした。公式サイトの作りが変わった可能性があります。');return}
   finish('ランド・シーの'+(food?'フード':'グッズ')+'まとめ',st,await crawl(queue,st,kind));
@@ -265,5 +271,5 @@ export function buildBookmarklet(appUrl: string): string {
   return 'javascript:' + encodeURIComponent(code.replace(/\n/g, ''))
 }
 
-/** 動作確認用：抽出関数だけを有効にしたソース */
-export const TEST_SOURCE = SOURCE.replace('__APP_URL__', '__TEST__')
+/** 画面を出さず、読み取りの関数だけを使えるようにしたソース（週1回の自動更新 scripts/update/collect.js が使う） */
+export const READER_SOURCE = SOURCE.replace('__APP_URL__', '__TEST__')
