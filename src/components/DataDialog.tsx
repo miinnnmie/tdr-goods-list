@@ -124,12 +124,13 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
   )
 
   return (
-    <Modal open={open} title="データの取り込み・同期・バックアップ" onClose={onClose}>
-      <div className="flex gap-1.5" role="tablist">
-        {tabBtn('import', '取り込み')}
-        {tabBtn('sync', '同期')}
-        {tabBtn('backup', 'バックアップ')}
-      </div>
+    <Modal open={open} title={tab === 'import' ? '公式サイトから取り込み' : '同期・バックアップ'} onClose={onClose}>
+      {tab !== 'import' && (
+        <div className="flex gap-1.5" role="tablist">
+          {tabBtn('sync', '同期')}
+          {tabBtn('backup', 'バックアップ')}
+        </div>
+      )}
 
       {tab === 'import' && (
         <div className="grid gap-4">

@@ -41,9 +41,9 @@ export interface SyncState {
   error?: string
 }
 
-const ACTIONS_URL = __REPO__ ? `https://github.com/${__REPO__}/actions/workflows/update-goods.yml` : ''
 const ALLOWED_ORIGINS = ['https://www.tokyodisneyresort.jp', 'https://tokyodisneyresort.jp']
-// ブックマークレットから #import 付きで開かれたかどうか（読み込み時に一度だけ判定）
+// #import 付きで開かれたかどうか（読み込み時に一度だけ判定）。ブックマークレットからの受け取りと、
+// メニューに出していない「取り込み」画面を開くのに使う
 const OPENED_FOR_IMPORT = location.hash === '#import'
 if (OPENED_FOR_IMPORT) history.replaceState(null, '', location.pathname + location.search)
 
@@ -66,7 +66,7 @@ export default function App() {
     return isPlace(f.park) ? f : { ...f, park: 'all' }
   })
   const [editing, setEditing] = useState<{ open: boolean; item: Goods | null }>({ open: false, item: null })
-  const [dataOpen, setDataOpen] = useState(false)
+  const [dataOpen, setDataOpen] = useState(OPENED_FOR_IMPORT)
   const [dataTab, setDataTab] = useState<DataTab>('import')
   const [pending, setPending] = useState<ImportPayload | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -407,23 +407,12 @@ export default function App() {
                 ))}
               </span>
             </div>
-            <button type="button" onClick={() => setEditing({ open: true, item: null })}>
-              手動で追加
-            </button>
-            <button type="button" onClick={() => openData('import')}>
-              公式サイトから取り込み
-            </button>
             <button type="button" onClick={() => openData('sync')}>
               端末間の同期
             </button>
             <button type="button" onClick={() => openData('backup')}>
               バックアップ
             </button>
-            {ACTIONS_URL && (
-              <a href={ACTIONS_URL} target="_blank" rel="noopener noreferrer">
-                データを手動更新する
-              </a>
-            )}
           </nav>
         </details>
       </header>
