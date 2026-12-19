@@ -9,6 +9,7 @@ import { parseUserData, type UserData } from './lib'
 
 const CFG_KEY = 'tdrGoods.sync.v1'
 const FILE = 'tdr-goods-list-data.json'
+// 同期データを探す目印。変えると登録済みの Gist が見つからなくなるので、アプリ名が変わってもこのままにする
 const DESC = 'tdr-goods-list sync（パークグッズ買い物リストの同期データ）'
 const API = 'https://api.github.com'
 

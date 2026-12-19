@@ -24,10 +24,10 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
     ) : (
       <div className="grid aspect-square w-full place-items-center bg-soft text-xs text-sub">写真なし</div>
     )
-  const name = <h3 className="line-clamp-2 min-h-[2lh] text-xs font-bold leading-tight sm:min-h-0 sm:text-sm sm:leading-snug [overflow-wrap:anywhere]">{item.name}</h3>
+  const name = <h3 className="line-clamp-2 min-h-[2lh] text-xs font-bold leading-tight wide:min-h-0 wide:text-sm wide:leading-snug [overflow-wrap:anywhere]">{item.name}</h3>
 
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-xl border sm:rounded-2xl bg-white ${ring}`}>
+    <article className={`relative flex flex-col overflow-hidden rounded-xl border wide:rounded-2xl bg-white ${ring}`}>
       {item.officialUrl ? (
         <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
           {photo}
@@ -35,9 +35,9 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
       ) : (
         photo
       )}
-      {label && <span className="pointer-events-none absolute right-0 top-0 rounded-bl-md bg-white py-0.5 pl-1.5 pr-1 text-[10px] sm:top-3 sm:rounded-l-lg sm:py-1 sm:pl-2.5 sm:pr-2 sm:text-xs font-bold text-buy">{label}</span>}
+      {label && <span className="pointer-events-none absolute right-0 top-0 rounded-bl-md bg-white py-0.5 pl-1.5 pr-1 text-[10px] wide:top-3 wide:rounded-l-lg wide:py-1 wide:pl-2.5 wide:pr-2 wide:text-xs font-bold text-buy">{label}</span>}
 
-      <div className="px-1.5 pb-1.5 pt-1.5 sm:px-2.5 sm:pb-2.5 sm:pt-2">
+      <div className="px-1.5 pb-1.5 pt-1.5 wide:px-2.5 wide:pb-2.5 wide:pt-2">
         {item.officialUrl ? (
           <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" className="block hover:underline">
             {name}
@@ -46,13 +46,13 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
         ) : (
           name
         )}
-        <p className="flex flex-col sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-1">
-          <span className="text-[15px] font-bold leading-snug tabular-nums sm:text-lg sm:leading-normal">{yen(item.price)}</span>
-          <span className="min-h-[1lh] whitespace-nowrap text-[10px] leading-tight text-sub sm:min-h-0 sm:text-xs">{PARK_LABEL[item.park]}</span>
+        <p className="flex flex-col wide:flex-row wide:flex-wrap wide:items-baseline wide:justify-between wide:gap-1">
+          <span className="text-[15px] font-bold leading-snug tabular-nums wide:text-lg wide:leading-normal">{yen(item.price)}</span>
+          <span className="min-h-[1lh] whitespace-nowrap text-[10px] leading-tight text-sub wide:min-h-0 wide:text-xs">{PARK_LABEL[item.park]}</span>
         </p>
         {item.kind === 'food' && (
           // ボタンの高さが隣とそろうよう、中身がなくても2行分を空けておく
-          <div className="text-[10px] leading-tight text-sub sm:text-xs">
+          <div className="text-[10px] leading-tight text-sub wide:text-xs">
             <button type="button" aria-expanded={allShops} aria-label={`販売店舗：${shops.join('、')}`} onClick={() => setAllShops((v) => !v)} className="block w-full py-0.5 text-left">
               {allShops ? (
                 shops.map((s) => (
@@ -72,12 +72,12 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
         )}
         {item.memo && <p className="text-xs text-sub [overflow-wrap:anywhere]">{item.memo}</p>}
 
-        <div className="mt-1 grid grid-cols-2 gap-1 sm:mt-1.5 sm:gap-1.5" role="group" aria-label="振り分け">
+        <div className="mt-1 grid grid-cols-2 gap-1 wide:mt-1.5 wide:gap-1.5" role="group" aria-label="振り分け">
           {(['buy', 'maybe'] as const).map((k) => {
             const on = d === k
             const color = !on ? 'bg-soft' : k === 'buy' ? 'bg-buy text-white' : 'bg-maybe'
             return (
-              <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`min-h-11 rounded-lg text-[13px] font-bold sm:min-h-11 sm:rounded-xl sm:text-sm ${color}`}>
+              <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`min-h-11 rounded-lg text-[13px] font-bold wide:min-h-11 wide:rounded-xl wide:text-sm ${color}`}>
                 {DECISION_LABEL[k]}
               </button>
             )
@@ -86,16 +86,16 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
 
         {(d || pick.quantity > 1) && (
           <div className="mt-1 flex items-center">
-            <button type="button" onClick={() => onQuantity(item.id, -1)} disabled={pick.quantity <= 1} aria-label="個数を減らす" className="h-11 w-8 shrink-0 sm:size-11 text-xl font-bold disabled:opacity-25">
+            <button type="button" onClick={() => onQuantity(item.id, -1)} disabled={pick.quantity <= 1} aria-label="個数を減らす" className="h-11 w-8 shrink-0 wide:size-11 text-xl font-bold disabled:opacity-25">
               −
             </button>
-            <p className="min-w-0 flex-1 whitespace-nowrap text-center text-[13px] leading-tight sm:text-sm tabular-nums">
+            <p className="min-w-0 flex-1 whitespace-nowrap text-center text-[13px] leading-tight wide:text-sm tabular-nums">
               <output aria-live="polite" className="font-bold">
                 {pick.quantity}
               </output>
-              個{pick.quantity > 1 && <span className="hidden text-xs text-sub sm:block">{yen(item.price * pick.quantity)}</span>}
+              個{pick.quantity > 1 && <span className="hidden text-xs text-sub wide:block">{yen(item.price * pick.quantity)}</span>}
             </p>
-            <button type="button" onClick={() => onQuantity(item.id, 1)} aria-label="個数を増やす" className="h-11 w-8 shrink-0 sm:size-11 text-xl font-bold">
+            <button type="button" onClick={() => onQuantity(item.id, 1)} aria-label="個数を増やす" className="h-11 w-8 shrink-0 wide:size-11 text-xl font-bold">
               ＋
             </button>
           </div>

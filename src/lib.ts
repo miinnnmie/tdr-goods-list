@@ -260,8 +260,10 @@ export interface Filters {
   category: 'all' | Category
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
+  /** スマホで横に並べる数（パソコンは画面の幅で決まる） */
+  cols: 2 | 3
 }
-export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new' }
+export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new', cols: 3 }
 
 /** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
 export function matchPark(p: Park, f: Filters['park']) {

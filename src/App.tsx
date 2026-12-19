@@ -357,7 +357,7 @@ export default function App() {
   return (
     <div className="min-h-dvh pb-16">
       <header className="mx-auto flex max-w-6xl items-center gap-3.5 px-3 pb-2 pt-[max(10px,env(safe-area-inset-top))] sm:px-4">
-        <h1 className="sr-only">パークグッズ買い物リスト</h1>
+        <h1 className="sr-only">パークメモ</h1>
         <label className="min-w-0 flex-1">
           <span className="sr-only">キーワード検索</span>
           <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
@@ -366,6 +366,16 @@ export default function App() {
         <details ref={menuRef} className="relative">
           <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold">設定</summary>
           <nav aria-label="設定" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 overflow-hidden rounded-xl border border-line bg-white text-sm font-bold text-ink shadow-lg [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
+            <div className="justify-between border-b border-line sm:hidden!" role="group" aria-label="横に並べる数">
+              表示
+              <span className="grid grid-cols-2 rounded-lg bg-soft p-1">
+                {([2, 3] as const).map((n) => (
+                  <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-4 ${filters.cols === n ? 'bg-white text-buy shadow-sm' : 'font-normal'}`}>
+                    {n}列
+                  </button>
+                ))}
+              </span>
+            </div>
             <button type="button" onClick={() => setEditing({ open: true, item: null })}>
               手動で追加
             </button>
@@ -473,7 +483,7 @@ export default function App() {
         ) : visible.length === 0 ? (
           <p className="py-16 text-center text-sub">条件に合うものがありません。</p>
         ) : (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5">
+          <div data-cols={filters.cols} className="grid grid-cols-3 gap-2 data-[cols='2']:grid-cols-2 data-[cols='2']:gap-2.5 sm:grid-cols-4! sm:gap-4! lg:grid-cols-5!">
             {visible.map((g) => (
               <GoodsCard key={g.id} item={g} pick={pickOf(g.id)} onDecision={onDecision} onQuantity={onQuantity} onEdit={onEdit} />
             ))}

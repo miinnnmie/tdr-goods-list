@@ -164,7 +164,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
             </p>
             <div className="flex flex-wrap gap-2">
               <a ref={linkRef} className={`${btn.primary} cursor-grab`} onClick={(e) => { e.preventDefault(); setCodeMsg('このボタンはクリックではなく、PCのブックマークバーへドラッグして登録します。スマホでは「コードをコピー」を使ってください。') }}>
-                グッズをリストに取り込む
+                パークメモに取り込む
               </a>
               <button type="button" className={btn.outline} onClick={copyCode}>
                 コードをコピー

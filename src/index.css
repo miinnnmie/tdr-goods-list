@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* カードを大きく見せる条件：パソコンなど幅の広い画面、またはスマホで2列を選んだとき */
+@custom-variant wide {
+  @media (width >= 40rem) {
+    @slot;
+  }
+  [data-cols='2'] & {
+    @slot;
+  }
+}
+
 @theme {
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Noto Sans JP", system-ui, sans-serif;
   --color-buy: #a8485f;
