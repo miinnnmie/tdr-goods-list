@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AREAS, areasOf, isPlace, matchPlace, type AreaFile } from './area'
 import { CATEGORIES, FOOD_CATEGORIES, categoryOf } from './category'
+import { CategoryMenu } from './components/CategoryMenu'
 import { DataDialog, type DataTab } from './components/DataDialog'
 import { GoodsCard } from './components/GoodsCard'
 import { ItemDialog } from './components/ItemDialog'
@@ -68,6 +69,7 @@ export default function App() {
   const [editing, setEditing] = useState<{ open: boolean; item: Goods | null }>({ open: false, item: null })
   const [dataOpen, setDataOpen] = useState(OPENED_FOR_IMPORT)
   const [dataTab, setDataTab] = useState<DataTab>('import')
+  const [catOpen, setCatOpen] = useState(false)
   const [pending, setPending] = useState<ImportPayload | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
@@ -219,8 +221,13 @@ export default function App() {
 
   /** 上のタブ（グッズ / フード）で選んでいる分。合計や件数もこの中で数える */
   const inKind = useMemo(() => all.filter((g) => (g.kind === 'food') === (filters.kind === 'food')), [all, filters.kind])
-  const usedCategories = useMemo(() => new Set(inKind.map(categoryOf)), [inKind])
-  const categories = filters.kind === 'food' ? FOOD_CATEGORIES : CATEGORIES
+  /** 左のメニューに出す種類。1件もない種類は出さない */
+  const categories = useMemo(() => {
+    const n = new Map<string, number>()
+    for (const g of inKind) n.set(categoryOf(g), (n.get(categoryOf(g)) ?? 0) + 1)
+    const list: { key: Filters['category']; label: string; count: number }[] = (filters.kind === 'food' ? FOOD_CATEGORIES : CATEGORIES).map(([key, label]) => ({ key, label, count: n.get(key) ?? 0 }))
+    return [{ key: 'all' as const, label: 'すべて', count: inKind.length }, ...list.filter((c) => c.count || c.key === filters.category)]
+  }, [inKind, filters.kind, filters.category])
 
   const areaCounts = useMemo(() => {
     const m: Record<string, number> = {}
@@ -375,10 +382,31 @@ export default function App() {
   }, [])
   const showAnnouncements = announcements.length > 0 && filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q && filters.kind !== 'food'
 
+  const kindSwitch = (
+    <div className="grid grid-cols-2 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
+      {([['goods', 'グッズ'], ['food', 'フード']] as const).map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={filters.kind === k}
+          onClick={() => setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))}
+          className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <div className="min-h-dvh pb-16">
       <header className="mx-auto flex max-w-6xl items-center gap-3.5 px-3 pb-2 pt-[max(10px,env(safe-area-inset-top))] sm:px-4">
         <h1 className="sr-only">パークメモ</h1>
+        <button type="button" aria-label="種類のメニューを開く" aria-haspopup="dialog" onClick={() => setCatOpen(true)} className="-mx-2 grid size-11 shrink-0 place-items-center rounded-lg">
+          <svg viewBox="0 0 22 16" className="w-5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M1 1h20M1 8h20M1 15h20" />
+          </svg>
+        </button>
         <label className="min-w-0 flex-1">
           <span className="sr-only">キーワード検索</span>
           <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
@@ -420,31 +448,15 @@ export default function App() {
       <Summary totals={totals} grandSum={grandSum} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
-        <div className="mt-3 grid grid-cols-2 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
-          {([['goods', 'グッズ'], ['food', 'フード']] as const).map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={filters.kind === k}
-              onClick={() => setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))}
-              className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
-            >
-              {label}
+        <div className="mt-3">{kindSwitch}</div>
+        {filters.category !== 'all' && (
+          <div className="flex items-center pt-1">
+            <h2 className="text-base font-bold">{categories.find((c) => c.key === filters.category)?.label}</h2>
+            <button type="button" onClick={() => setF('category', 'all')} className="ml-1 min-h-11 px-2 text-sm text-sub underline">
+              すべてに戻す
             </button>
-          ))}
-        </div>
-        <div className="no-scrollbar -mx-3 flex gap-x-5 overflow-x-auto px-3 pt-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="種類で絞り込み">
-          {([['all', 'すべて'], ...categories] as const)
-            .filter(([k]) => k === 'all' || k === filters.category || usedCategories.has(k))
-            .map(([k, label]) => {
-              const on = filters.category === k
-              return (
-                <button key={k} type="button" aria-pressed={on} onClick={() => setF('category', k)} className="flex min-h-11 shrink-0 items-center text-sm">
-                  <span className={`border-b-2 pb-0.5 ${on ? 'border-buy font-bold text-buy' : 'border-transparent'}`}>{label}</span>
-                </button>
-              )
-            })}
-        </div>
+          </div>
+        )}
         <div className="flex items-center gap-4">
           <p className="mr-auto text-xs text-sub">
             {visible.length}件
@@ -535,6 +547,17 @@ export default function App() {
         </div>
       )}
 
+      <CategoryMenu
+        open={catOpen}
+        onClose={() => setCatOpen(false)}
+        top={kindSwitch}
+        options={categories}
+        value={filters.category}
+        onPick={(k) => {
+          setF('category', k)
+          setCatOpen(false)
+        }}
+      />
       <ItemDialog open={editing.open} item={editing.item} food={filters.kind === 'food'} onClose={() => setEditing({ open: false, item: null })} onSave={saveItem} onDelete={deleteItem} />
       <DataDialog
         open={dataOpen}

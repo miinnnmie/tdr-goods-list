@@ -28,6 +28,5 @@ html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-white text-ink font-sans antialiased; overflow-x: clip; }
 :focus-visible { outline: 2px solid var(--color-buy); outline-offset: 2px; }
 dialog::backdrop { background: rgb(40 25 30 / 0.5); }
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes slide-in { from { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

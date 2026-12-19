@@ -1,0 +1,54 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+
+interface Props<K extends string> {
+  open: boolean
+  onClose: () => void
+  /** メニューの上に置くもの（グッズ / フードの切り替え） */
+  top: ReactNode
+  options: { key: K; label: string; count: number }[]
+  value: K
+  onPick: (k: K) => void
+}
+
+/** 左から開く種類のメニュー（Esc・背景タップで閉じる） */
+export function CategoryMenu<K extends string>({ open, onClose, top, options, value, onPick }: Props<K>) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+  return (
+    <dialog
+      ref={ref}
+      aria-label="種類のメニュー"
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+      className="m-0 h-dvh max-h-none w-[min(300px,82vw)] max-w-none overflow-y-auto overscroll-contain bg-white p-0 text-ink open:animate-[slide-in_0.18s_ease-out]"
+    >
+      <div className="min-h-full pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(10px,env(safe-area-inset-top))]">
+        <div className="flex justify-end px-3">
+          <button type="button" onClick={onClose} className="min-h-11 px-1 text-sm">
+            閉じる
+          </button>
+        </div>
+        <div className="px-3 pb-2">{top}</div>
+        <div role="group" aria-label="種類で絞り込み">
+          {options.map(({ key, label, count }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={key === value}
+              onClick={() => onPick(key)}
+              className={`flex min-h-12 w-full items-center justify-between px-5 text-left text-base ${key === value ? 'bg-buy-soft font-bold text-buy' : ''}`}
+            >
+              {label}
+              <span className={`text-sm font-normal ${key === value ? '' : 'text-sub'}`}>{count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </dialog>
+  )
+}
