@@ -253,7 +253,7 @@ export function saveUserData(d: UserData): boolean {
 }
 
 export interface Filters {
-  kind: 'goods' | 'food' | 'all'
+  kind: 'goods' | 'food'
   decision: 'all' | 'buy' | 'maybe' | 'none'
   sale: 'all' | 'onsale' | 'upcoming'
   park: 'all' | 'TDL' | 'TDS'
@@ -271,7 +271,9 @@ export const PARK_LABEL: Record<Park, string> = { TDL: 'ランド', TDS: 'シー
 
 export function loadFilters(): Filters {
   try {
-    return { ...defaultFilters, ...JSON.parse(localStorage.getItem(FILTER_KEY) || '{}') }
+    const f: Filters = { ...defaultFilters, ...JSON.parse(localStorage.getItem(FILTER_KEY) || '{}') }
+    // 以前あった「両方」を選んだまま保存されていたら、グッズに戻す
+    return f.kind === 'food' ? f : { ...f, kind: 'goods' }
   } catch {
     return defaultFilters
   }

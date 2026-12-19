@@ -205,10 +205,10 @@ export default function App() {
     return [...base, ...user.imported.filter((g) => !ids.has(g.id)), ...user.manual]
   }, [official, updatedAt, food, foodUpdatedAt, user.imported, user.manual])
 
-  /** 上のタブ（グッズ / フード / 両方）で選んでいる分。合計や件数もこの中で数える */
-  const inKind = useMemo(() => all.filter((g) => filters.kind === 'all' || (g.kind === 'food') === (filters.kind === 'food')), [all, filters.kind])
+  /** 上のタブ（グッズ / フード）で選んでいる分。合計や件数もこの中で数える */
+  const inKind = useMemo(() => all.filter((g) => (g.kind === 'food') === (filters.kind === 'food')), [all, filters.kind])
   const usedCategories = useMemo(() => new Set(inKind.map(categoryOf)), [inKind])
-  const categories = filters.kind === 'food' ? FOOD_CATEGORIES : filters.kind === 'goods' ? CATEGORIES : []
+  const categories = filters.kind === 'food' ? FOOD_CATEGORIES : CATEGORIES
 
   const pickOf = useCallback((id: string) => user.picks[id] ?? { quantity: 1 }, [user.picks])
 
@@ -390,8 +390,8 @@ export default function App() {
       <Summary totals={totals} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
-        <div className="mt-3 grid grid-cols-3 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
-          {([['goods', 'グッズ'], ['food', 'フード'], ['all', '両方']] as const).map(([k, label]) => (
+        <div className="mt-3 grid grid-cols-2 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
+          {([['goods', 'グッズ'], ['food', 'フード']] as const).map(([k, label]) => (
             <button
               key={k}
               type="button"
@@ -403,7 +403,6 @@ export default function App() {
             </button>
           ))}
         </div>
-        {categories.length > 0 && (
         <div className="no-scrollbar -mx-3 flex gap-x-5 overflow-x-auto px-3 pt-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="種類で絞り込み">
           {([['all', 'すべて'], ...categories] as const)
             .filter(([k]) => k === 'all' || k === filters.category || usedCategories.has(k))
@@ -416,7 +415,6 @@ export default function App() {
               )
             })}
         </div>
-        )}
         <div className="flex items-center gap-4">
           <p className="mr-auto text-xs text-sub">
             {visible.length}件
