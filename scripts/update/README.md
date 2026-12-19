@@ -13,9 +13,7 @@
 
 ## 手順
 
-1. GitHub Desktop の権限を先に求める（`request_access`、アプリは GitHub Desktop）。`tdr-goods-list` が開いていることと、残っている変更が `public/data` の3つ以内だけなことを見る（前の回の未公開分なので、そのまま続けてよい）。ほかの変更が残っていたら、止めて報告する。
-   人がいない自動実行では、この権限はもらえない（2026年12月19日に確認）。そのときも 2〜4 は進め、5 の「Push できないとき」へ。別のやり方で Push しようとしない。
-   （この Mac の `git` と `python3` は使えない。Commit の確認は `.git/logs/HEAD` を見る）
+1. `sh scripts/update/publish.sh --check` を動かす。「確認OK」なら進む（`public/data` の変更が残っていても、前の回の未公開分なので続けてよい）。「中止」と出たら、止めて報告する。
 2. アプリ内ブラウザで `https://www.tokyodisneyresort.jp/tdl/goods.html` を開き、`javascript_tool` で次を動かす。
 
    ```js
@@ -32,11 +30,10 @@
 3. `window.__up.chunks[0]`、`[1]` … を1つずつ、全部表示する（表示するだけでよい。書き写さない）。
 4. `npx tsx scripts/update/apply.ts <sha>` を動かす（`sha` は 2 で出た値）。「中止」と出たら、直さずに止めて報告する。
    続けて `npm run build` を動かし、通ったら `dist` を消す。
-5. GitHub Desktop で Commit と Push をする。
-   - 変更が `public/data` の3つ以内だけか確かめる。0件と出たら Fetch origin を押すと更新される。違うファイルがあれば止める
-   - Summary は「商品データを更新（2026/12/25）」の形（今日の日付）。Description は、その回の決まりにある Co-Authored-By の行
-   - Commit to main → `.git/logs/HEAD` で確認 → Push origin
-   - Push できないとき：データはそのまま残し、「『公開して』と返事をもらえれば公開します」と報告する。返事が来たら、もう一度 `request_access` をして、この 5 の手順で公開する
+5. `sh scripts/update/publish.sh "<Co-Authored-By の行>"` を動かす（行は、その回の決まりにあるもの）。Commit と Push をまとめて行う。
+   - 「公開へ送りました」と出れば成功
+   - 「中止」と出た、または実行を断られたら、そこで終わり。ほかのやり方で Push しようとせず、データはそのまま残して、出た文と一緒に報告する
+   - 使うのは、このプロジェクトだけに書き込める専用の鍵（`~/.ssh/tdr-goods-list_deploy`、GitHub の Settings → Deploy keys に登録）。鍵の中身は開かない、表示しない、ほかのことに使わない
 6. 1分ほど待ち、`https://miinnnmie.github.io/tdr-goods-list/data/goods.json` の `updatedAt` が新しくなったか見る。
 
 ## 報告
