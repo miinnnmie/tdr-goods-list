@@ -75,7 +75,14 @@ export interface ImportPayload {
   items: Partial<Goods>[]
 }
 
-export const DECISION_LABEL: Record<Decision, string> = { buy: '買う', maybe: '検討' }
+/** 画面での振り分け。保存は buy / maybe の2つで、buy のうち料理や飲み物だけを「食べる」と呼ぶ */
+export type Shown = Decision | 'eat'
+export const SHOWN_LABEL: Record<Shown, string> = { eat: '食べる', buy: '買う', maybe: '検討' }
+/** スーベニアだけの商品（カップ・ランチケースなど）は「買う」。「〜スーベニアケース付き」は中身が食べ物なので「食べる」 */
+export function shownDecision(g: { name: string; kind?: 'food' }, d: Decision): Shown {
+  if (d === 'maybe' || g.kind !== 'food') return d
+  return /スーベニア/.test(g.name) && !/付き/.test(g.name) ? 'buy' : 'eat'
+}
 export const OFFICIAL_ORIGIN = 'https://www.tokyodisneyresort.jp'
 
 const USER_KEY = 'tdrGoods.user.v1'
@@ -254,9 +261,10 @@ export function saveUserData(d: UserData): boolean {
 
 export interface Filters {
   kind: 'goods' | 'food'
-  decision: 'all' | 'buy' | 'maybe' | 'none'
+  decision: 'all' | Shown | 'none'
   sale: 'all' | 'onsale' | 'upcoming'
-  park: 'all' | 'TDL' | 'TDS'
+  /** all / TDL / TDS / 「TDL/エリア名」（area.ts） */
+  park: string
   category: 'all' | Category
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
@@ -266,8 +274,8 @@ export interface Filters {
 export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new', cols: 3 }
 
 /** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
-export function matchPark(p: Park, f: Filters['park']) {
-  return f === 'all' || !p || p === '共通' || p === f
+export function matchPark(p: Park, f: string) {
+  return f === 'all' || !p || p === '共通' || p === f.split('/')[0]
 }
 export const PARK_LABEL: Record<Park, string> = { TDL: 'ランド', TDS: 'シー', 共通: 'ランド・シー', '': '' }
 

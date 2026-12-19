@@ -1,0 +1,33 @@
+import { matchPark, type Goods } from './lib'
+
+/** パークのエリア。名前は公式サイトの店舗ページの表記に合わせる */
+export const AREAS = {
+  TDL: ['ワールドバザール', 'アドベンチャーランド', 'ウエスタンランド', 'クリッターカントリー', 'ファンタジーランド', 'トゥーンタウン', 'トゥモローランド'],
+  TDS: ['メディテレーニアンハーバー', 'アメリカンウォーターフロント', 'ポートディスカバリー', 'ロストリバーデルタ', 'アラビアンコースト', 'マーメイドラグーン', 'ミステリアスアイランド', 'ファンタジースプリングス'],
+} as const
+
+/**
+ * public/data/areas.json
+ * shops: 店の名前 → エリア（「TDL/ワールドバザール」の形。複数の場所にある店もある）
+ * goods: グッズの商品ID → 売っている店の名前（フードは food.json の shops を使う）
+ */
+export interface AreaFile {
+  shops: Record<string, string[]>
+  goods: Record<string, string[]>
+}
+
+export function areasOf(g: Goods, f: AreaFile): string[] {
+  const shops = g.shops?.length ? g.shops : (f.goods[g.id] ?? [])
+  return [...new Set(shops.flatMap((s) => f.shops[s] ?? []))]
+}
+
+/** place は all / TDL / TDS / 「TDL/エリア名」。エリアを選んだときは、そのエリアの店で売っているものだけ */
+export function matchPlace(g: Goods, place: string, f: AreaFile): boolean {
+  return place.includes('/') ? areasOf(g, f).includes(place) : matchPark(g.park, place)
+}
+
+export function isPlace(v: string): boolean {
+  const [park, area] = v.split('/')
+  if (area === undefined) return ['all', 'TDL', 'TDS'].includes(park)
+  return (park === 'TDL' || park === 'TDS') && (AREAS[park] as readonly string[]).includes(area)
+}

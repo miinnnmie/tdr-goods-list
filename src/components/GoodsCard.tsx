@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { DECISION_LABEL, PARK_LABEL, imageSrc, statusLabel, yen, type Decision, type Goods, type Pick } from '../lib'
+import { SHOWN_LABEL, shownDecision, PARK_LABEL, imageSrc, statusLabel, yen, type Decision, type Goods, type Pick } from '../lib'
 
 interface Props {
   item: Goods
@@ -78,7 +78,7 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
             const color = !on ? 'bg-soft' : k === 'buy' ? 'bg-buy text-white' : 'bg-maybe'
             return (
               <button key={k} type="button" aria-pressed={on} onClick={() => onDecision(item.id, k)} className={`min-h-11 rounded-lg text-[13px] font-bold wide:min-h-11 wide:rounded-xl wide:text-sm ${color}`}>
-                {DECISION_LABEL[k]}
+                {SHOWN_LABEL[shownDecision(item, k)]}
               </button>
             )
           })}

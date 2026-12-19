@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AREAS, areasOf, isPlace, matchPlace, type AreaFile } from './area'
 import { CATEGORIES, FOOD_CATEGORIES, categoryOf } from './category'
 import { DataDialog, type DataTab } from './components/DataDialog'
 import { GoodsCard } from './components/GoodsCard'
@@ -19,6 +20,7 @@ import {
   replaceStamped,
   saveFilters,
   saveUserData,
+  shownDecision,
   slashDate,
   today,
   yen,
@@ -56,9 +58,13 @@ export default function App() {
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
   const [food, setFood] = useState<Goods[]>([])
   const [foodUpdatedAt, setFoodUpdatedAt] = useState<string | null>(null)
+  const [areaFile, setAreaFile] = useState<AreaFile>({ shops: {}, goods: {} })
   const [loadError, setLoadError] = useState(false)
   const [user, setUser] = useState<UserData>(() => loadUserData())
-  const [filters, setFilters] = useState<Filters>(() => loadFilters())
+  const [filters, setFilters] = useState<Filters>(() => {
+    const f = loadFilters()
+    return isPlace(f.park) ? f : { ...f, park: 'all' }
+  })
   const [editing, setEditing] = useState<{ open: boolean; item: Goods | null }>({ open: false, item: null })
   const [dataOpen, setDataOpen] = useState(false)
   const [dataTab, setDataTab] = useState<DataTab>('import')
@@ -89,6 +95,12 @@ export default function App() {
         setFoodUpdatedAt(d.updatedAt ?? null)
       })
       .catch(() => setLoadError(true))
+    fetch(`${import.meta.env.BASE_URL}data/areas.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: AreaFile) => setAreaFile({ shops: d.shops ?? {}, goods: d.goods ?? {} }))
+      .catch(() => {
+        /* 読めなくても、エリア以外の絞り込みは使える */
+      })
   }, [])
 
   // ユーザーデータは変わるたびに保存
@@ -210,14 +222,20 @@ export default function App() {
   const usedCategories = useMemo(() => new Set(inKind.map(categoryOf)), [inKind])
   const categories = filters.kind === 'food' ? FOOD_CATEGORIES : CATEGORIES
 
+  const areaCounts = useMemo(() => {
+    const m: Record<string, number> = {}
+    for (const g of inKind) for (const a of areasOf(g, areaFile)) m[a] = (m[a] ?? 0) + 1
+    return m
+  }, [inKind, areaFile])
+
   const pickOf = useCallback((id: string) => user.picks[id] ?? { quantity: 1 }, [user.picks])
 
   const totals = useMemo<Totals>(() => {
-    const t: Totals = { buy: { count: 0, qty: 0, sum: 0 }, maybe: { count: 0, qty: 0, sum: 0 }, none: 0 }
+    const t: Totals = { eat: { count: 0, qty: 0, sum: 0 }, buy: { count: 0, qty: 0, sum: 0 }, maybe: { count: 0, qty: 0, sum: 0 }, none: 0 }
     for (const g of inKind) {
       const p = pickOf(g.id)
       if (p.decision) {
-        const x = t[p.decision]
+        const x = t[shownDecision(g, p.decision)]
         x.count++
         x.qty += p.quantity
         x.sum += g.price * p.quantity
@@ -226,13 +244,16 @@ export default function App() {
     return t
   }, [inKind, pickOf])
 
+  const grandSum = useMemo(() => all.reduce((s, g) => (pickOf(g.id).decision ? s + g.price * pickOf(g.id).quantity : s), 0), [all, pickOf])
+
   const visible = useMemo(() => {
     const q = filters.q.trim().toLowerCase()
     const list = inKind.filter((g) => {
-      const d = pickOf(g.id).decision
+      const p = pickOf(g.id).decision
+      const d = p && shownDecision(g, p)
       if (filters.decision === 'none' ? d : filters.decision !== 'all' && d !== filters.decision) return false
       if (filters.sale !== 'all' && (g.saleStatus !== filters.sale || isEnded(g))) return false
-      if (!matchPark(g.park, filters.park)) return false
+      if (!matchPlace(g, filters.park, areaFile)) return false
       if (filters.category !== 'all' && categoryOf(g) !== filters.category) return false
       if (q && !`${g.name} ${g.series} ${g.option ?? ''} ${g.shops?.join(' ') ?? ''}`.toLowerCase().includes(q)) return false
       return true
@@ -245,7 +266,7 @@ export default function App() {
       if (isEnded(a) !== isEnded(b)) return isEnded(a) ? 1 : -1
       return key(b).localeCompare(key(a)) || Number(!!b.isNew) - Number(!!a.isNew)
     })
-  }, [inKind, filters, pickOf])
+  }, [inKind, filters, pickOf, areaFile])
 
   const visibleSum = visible.reduce((s, g) => s + g.price * pickOf(g.id).quantity, 0)
 
@@ -362,7 +383,17 @@ export default function App() {
           <span className="sr-only">キーワード検索</span>
           <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
         </label>
-        <FilterSelect id="park" label="パーク" value={filters.park} onChange={(v) => setF('park', v as Filters['park'])} options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]} />
+        <FilterSelect
+          id="park"
+          label="エリア"
+          value={filters.park}
+          onChange={(v) => setF('park', v)}
+          options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]}
+          groups={([['TDL', 'ランドのエリア'], ['TDS', 'シーのエリア']] as const).map(([p, label]) => ({
+            label,
+            options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
+          }))}
+        />
         <details ref={menuRef} className="relative">
           <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold">設定</summary>
           <nav aria-label="設定" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 overflow-hidden rounded-xl border border-line bg-white text-sm font-bold text-ink shadow-lg [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
@@ -397,7 +428,7 @@ export default function App() {
         </details>
       </header>
 
-      <Summary totals={totals} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
+      <Summary totals={totals} grandSum={grandSum} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
         <div className="mt-3 grid grid-cols-2 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
@@ -406,7 +437,7 @@ export default function App() {
               key={k}
               type="button"
               aria-pressed={filters.kind === k}
-              onClick={() => setFilters((f) => ({ ...f, kind: k, category: f.kind === k ? f.category : 'all' }))}
+              onClick={() => setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))}
               className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
             >
               {label}
@@ -440,7 +471,7 @@ export default function App() {
             label="振り分け"
             value={filters.decision}
             onChange={(v) => setF('decision', v as Filters['decision'])}
-            options={[['all', 'すべて', inKind.length], ['buy', '買う', totals.buy.count], ['maybe', '検討', totals.maybe.count], ['none', '未分類', totals.none]]}
+            options={[['all', 'すべて', inKind.length], ...(filters.kind === 'food' ? [['eat', '食べる', totals.eat.count] as [string, string, number]] : []), ['buy', '買う', totals.buy.count], ['maybe', '検討', totals.maybe.count], ['none', '未分類', totals.none]]}
           />
           <FilterSelect id="sort" label="並び替え" value={filters.sort} onChange={(v) => setF('sort', v as Filters['sort'])} options={[['new', '新着順'], ['priceDesc', '高い順'], ['priceAsc', '安い順']]} />
         </div>
@@ -532,22 +563,29 @@ export default function App() {
   )
 }
 
+type Option = [value: string, text: string, count?: number]
 /** 見た目は小さな文字、実体は標準の選択欄（iPhone で画面が拡大しないよう、選択欄自体は16px） */
-function FilterSelect({ id, label, value, onChange, options }: { id: string; label: string; value: string; onChange: (v: string) => void; options: [value: string, text: string, count?: number][] }) {
-  const current = options.find(([v]) => v === value)?.[1]
+function FilterSelect({ id, label, value, onChange, options, groups = [] }: { id: string; label: string; value: string; onChange: (v: string) => void; options: Option[]; groups?: { label: string; options: Option[] }[] }) {
+  const item = ([v, t, n]: Option) => (
+    <option key={v} value={v}>
+      {t}
+      {n !== undefined && `（${n}）`}
+    </option>
+  )
+  const current = [...options, ...groups.flatMap((g) => g.options)].find(([v]) => v === value)?.[1]
   const on = value !== options[0][0]
   return (
     <span className="relative flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-maybe">
-      <span className={on ? 'font-bold text-buy' : ''}>{on || id === 'sort' ? current : label}</span>
+      <span className={`max-w-28 truncate sm:max-w-none ${on ? 'font-bold text-buy' : ''}`}>{on || id === 'sort' ? current : label}</span>
       <svg viewBox="0 0 10 6" className="w-2" fill="currentColor" aria-hidden="true">
         <path d="M0 0h10L5 6z" />
       </svg>
       <select id={id} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 w-full cursor-pointer text-base opacity-0">
-        {options.map(([v, t, n]) => (
-          <option key={v} value={v}>
-            {t}
-            {n !== undefined && `（${n}）`}
-          </option>
+        {options.map(item)}
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map(item)}
+          </optgroup>
         ))}
       </select>
     </span>
