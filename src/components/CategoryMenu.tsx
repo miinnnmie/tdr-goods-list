@@ -5,13 +5,15 @@ interface Props<K extends string> {
   onClose: () => void
   /** メニューの上に置くもの（グッズ / フードの切り替え） */
   top: ReactNode
+  /** 種類の一覧の下に置くもの（設定） */
+  bottom: ReactNode
   options: { key: K; label: string; count: number }[]
   value: K
   onPick: (k: K) => void
 }
 
 /** 左から開く種類のメニュー（Esc・背景タップで閉じる） */
-export function CategoryMenu<K extends string>({ open, onClose, top, options, value, onPick }: Props<K>) {
+export function CategoryMenu<K extends string>({ open, onClose, top, bottom, options, value, onPick }: Props<K>) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -53,6 +55,7 @@ export function CategoryMenu<K extends string>({ open, onClose, top, options, va
             </button>
           ))}
         </div>
+        {bottom}
       </div>
     </dialog>
   )

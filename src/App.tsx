@@ -362,24 +362,6 @@ export default function App() {
 
   const syncLabel =
     sync.status === 'syncing' ? '同期中…' : sync.status === 'ok' ? `同期済み ${formatDateTime(sync.at).slice(-5)}` : sync.status === 'error' ? '同期エラー' : ''
-  const menuRef = useRef<HTMLDetailsElement>(null)
-  const closeMenu = () => {
-    if (menuRef.current) menuRef.current.open = false
-  }
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (menuRef.current?.open && !menuRef.current.contains(e.target as Node)) menuRef.current.open = false
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && menuRef.current) menuRef.current.open = false
-    }
-    document.addEventListener('click', onClick)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('click', onClick)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
   const showAnnouncements = announcements.length > 0 && filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q && filters.kind !== 'food'
 
   const kindSwitch = (
@@ -394,6 +376,37 @@ export default function App() {
             setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))
           }}
           className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+
+  const settings = (
+    <div role="group" aria-labelledby="settings-title" className="mt-3 border-t border-line pt-3 text-base">
+      <h2 id="settings-title" className="px-5 pb-1 text-xs text-sub">
+        設定
+      </h2>
+      <div className="flex min-h-12 items-center justify-between px-5 sm:hidden" role="group" aria-label="横に並べる数">
+        表示
+        <span className="grid grid-cols-2 rounded-lg bg-soft p-1 text-sm">
+          {([2, 3] as const).map((n) => (
+            <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-4 ${filters.cols === n ? 'bg-white font-bold text-buy shadow-sm' : ''}`}>
+              {n}列
+            </button>
+          ))}
+        </span>
+      </div>
+      {([['sync', '端末間の同期'], ['backup', 'バックアップ']] as const).map(([tab, label]) => (
+        <button
+          key={tab}
+          type="button"
+          onClick={() => {
+            setCatOpen(false)
+            openData(tab)
+          }}
+          className="flex min-h-12 w-full items-center px-5 text-left"
         >
           {label}
         </button>
@@ -427,27 +440,6 @@ export default function App() {
               options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
             }))}
           />
-          <details ref={menuRef} className="relative">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold">設定</summary>
-            <nav aria-label="設定" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 overflow-hidden rounded-xl border border-line bg-white text-sm font-bold text-ink shadow-lg [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
-              <div className="justify-between border-b border-line sm:hidden!" role="group" aria-label="横に並べる数">
-                表示
-                <span className="grid grid-cols-2 rounded-lg bg-soft p-1">
-                  {([2, 3] as const).map((n) => (
-                    <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-4 ${filters.cols === n ? 'bg-white text-buy shadow-sm' : 'font-normal'}`}>
-                      {n}列
-                    </button>
-                  ))}
-                </span>
-              </div>
-              <button type="button" onClick={() => openData('sync')}>
-                端末間の同期
-              </button>
-              <button type="button" onClick={() => openData('backup')}>
-                バックアップ
-              </button>
-            </nav>
-          </details>
         </header>
 
         <Summary totals={totals} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
@@ -561,6 +553,7 @@ export default function App() {
         open={catOpen}
         onClose={() => setCatOpen(false)}
         top={kindSwitch}
+        bottom={settings}
         options={categories}
         value={filters.category}
         onPick={(k) => {
