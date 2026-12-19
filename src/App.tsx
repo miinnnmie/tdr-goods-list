@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, categoryOf } from './category'
+import { CATEGORIES, FOOD_CATEGORIES, categoryOf } from './category'
 import { DataDialog, type DataTab } from './components/DataDialog'
 import { GoodsCard } from './components/GoodsCard'
 import { ItemDialog } from './components/ItemDialog'
@@ -8,6 +8,7 @@ import { Summary, type Totals } from './components/Summary'
 import {
   emptyUserData,
   formatDateTime,
+  isEnded,
   isImportPayload,
   loadFilters,
   matchPark,
@@ -24,6 +25,7 @@ import {
   type Announcement,
   type Decision,
   type Filters,
+  type FoodFile,
   type Goods,
   type GoodsFile,
   type ImportPayload,
@@ -52,6 +54,8 @@ export default function App() {
   const [official, setOfficial] = useState<Goods[]>([])
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [updatedAt, setUpdatedAt] = useState<string | null>(null)
+  const [food, setFood] = useState<Goods[]>([])
+  const [foodUpdatedAt, setFoodUpdatedAt] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [user, setUser] = useState<UserData>(() => loadUserData())
   const [filters, setFilters] = useState<Filters>(() => loadFilters())
@@ -76,6 +80,13 @@ export default function App() {
         setOfficial((d.items ?? []).map((g) => normalizeGoods({ ...g }, 'official')).filter((g): g is Goods => !!g))
         setAnnouncements((d.announcements ?? []).filter((a) => a.releaseDate >= today()))
         setUpdatedAt(d.updatedAt ?? null)
+      })
+      .catch(() => setLoadError(true))
+    fetch(`${import.meta.env.BASE_URL}data/food.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: FoodFile) => {
+        setFood((d.items ?? []).map((g) => normalizeGoods({ ...g }, 'official')).filter((g): g is Goods => !!g))
+        setFoodUpdatedAt(d.updatedAt ?? null)
       })
       .catch(() => setLoadError(true))
   }, [])
@@ -183,23 +194,27 @@ export default function App() {
 
   const all = useMemo(() => {
     // 同じ商品が両方にあるときは、新しく取り込んだ方を使う
-    const since = updatedAt ? Date.parse(updatedAt) : 0
     const imported = new Map(user.imported.map((g) => [g.id, g]))
-    const ids = new Set(official.map((g) => g.id))
-    const base = official.map((g) => {
+    const listed = [...official, ...food]
+    const ids = new Set(listed.map((g) => g.id))
+    const base = listed.map((g) => {
       const mine = imported.get(g.id)
+      const since = Date.parse((g.kind === 'food' ? foodUpdatedAt : updatedAt) ?? '') || 0
       return mine && (mine.t ?? 0) > since ? mine : g
     })
     return [...base, ...user.imported.filter((g) => !ids.has(g.id)), ...user.manual]
-  }, [official, updatedAt, user.imported, user.manual])
+  }, [official, updatedAt, food, foodUpdatedAt, user.imported, user.manual])
 
-  const usedCategories = useMemo(() => new Set(all.map((g) => categoryOf(g.name))), [all])
+  /** 上のタブ（グッズ / フード / 両方）で選んでいる分。合計や件数もこの中で数える */
+  const inKind = useMemo(() => all.filter((g) => filters.kind === 'all' || (g.kind === 'food') === (filters.kind === 'food')), [all, filters.kind])
+  const usedCategories = useMemo(() => new Set(inKind.map(categoryOf)), [inKind])
+  const categories = filters.kind === 'food' ? FOOD_CATEGORIES : filters.kind === 'goods' ? CATEGORIES : []
 
   const pickOf = useCallback((id: string) => user.picks[id] ?? { quantity: 1 }, [user.picks])
 
   const totals = useMemo<Totals>(() => {
     const t: Totals = { buy: { count: 0, qty: 0, sum: 0 }, maybe: { count: 0, qty: 0, sum: 0 }, none: 0 }
-    for (const g of all) {
+    for (const g of inKind) {
       const p = pickOf(g.id)
       if (p.decision) {
         const x = t[p.decision]
@@ -209,27 +224,28 @@ export default function App() {
       } else t.none++
     }
     return t
-  }, [all, pickOf])
+  }, [inKind, pickOf])
 
   const visible = useMemo(() => {
     const q = filters.q.trim().toLowerCase()
-    const list = all.filter((g) => {
+    const list = inKind.filter((g) => {
       const d = pickOf(g.id).decision
       if (filters.decision === 'none' ? d : filters.decision !== 'all' && d !== filters.decision) return false
-      if (filters.sale !== 'all' && (g.saleStatus !== filters.sale || g.removedAt)) return false
+      if (filters.sale !== 'all' && (g.saleStatus !== filters.sale || isEnded(g))) return false
       if (!matchPark(g.park, filters.park)) return false
-      if (filters.category !== 'all' && categoryOf(g.name) !== filters.category) return false
-      if (q && !`${g.name} ${g.series}`.toLowerCase().includes(q)) return false
+      if (filters.category !== 'all' && categoryOf(g) !== filters.category) return false
+      if (q && !`${g.name} ${g.series} ${g.option ?? ''} ${g.shops?.join(' ') ?? ''}`.toLowerCase().includes(q)) return false
       return true
     })
-    const key = (g: Goods) => g.releaseDate || g.firstSeen || ''
+    // 販売開始日のないフードは定番メニューなので、新着順では後ろに回す
+    const key = (g: Goods) => g.releaseDate || (g.kind === 'food' ? '' : g.firstSeen) || ''
     return list.sort((a, b) => {
       if (filters.sort === 'priceDesc') return b.price - a.price
       if (filters.sort === 'priceAsc') return a.price - b.price
-      if (!!a.removedAt !== !!b.removedAt) return a.removedAt ? 1 : -1
+      if (isEnded(a) !== isEnded(b)) return isEnded(a) ? 1 : -1
       return key(b).localeCompare(key(a)) || Number(!!b.isNew) - Number(!!a.isNew)
     })
-  }, [all, filters, pickOf])
+  }, [inKind, filters, pickOf])
 
   const visibleSum = visible.reduce((s, g) => s + g.price * pickOf(g.id).quantity, 0)
 
@@ -280,7 +296,7 @@ export default function App() {
     const before = user
     const now = Date.now()
     const prev = new Map(user.imported.map((g) => [g.id, g]))
-    const officialIds = new Set(official.map((g) => g.id))
+    const officialIds = new Set([...official, ...food].map((g) => g.id))
     const incoming = p.items
       .map((x) => normalizeGoods({ ...x, firstSeen: prev.get(String(x.id))?.firstSeen ?? today(), t: now } as Goods & Record<string, unknown>, 'imported'))
       .filter((g): g is Goods => !!g && !g.id.startsWith('manual_'))
@@ -336,7 +352,7 @@ export default function App() {
       document.removeEventListener('keydown', onKey)
     }
   }, [])
-  const showAnnouncements = announcements.length > 0 && filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q
+  const showAnnouncements = announcements.length > 0 && filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q && filters.kind !== 'food'
 
   return (
     <div className="min-h-dvh pb-16">
@@ -344,14 +360,14 @@ export default function App() {
         <h1 className="sr-only">パークグッズ買い物リスト</h1>
         <label className="min-w-0 flex-1">
           <span className="sr-only">キーワード検索</span>
-          <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder="商品名でさがす" className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
+          <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
         </label>
         <FilterSelect id="park" label="パーク" value={filters.park} onChange={(v) => setF('park', v as Filters['park'])} options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]} />
         <details ref={menuRef} className="relative">
           <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold">設定</summary>
           <nav aria-label="設定" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 overflow-hidden rounded-xl border border-line bg-white text-sm font-bold text-ink shadow-lg [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
             <button type="button" onClick={() => setEditing({ open: true, item: null })}>
-              グッズを手動で追加
+              手動で追加
             </button>
             <button type="button" onClick={() => openData('import')}>
               公式サイトから取り込み
@@ -374,8 +390,22 @@ export default function App() {
       <Summary totals={totals} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
+        <div className="mt-3 grid grid-cols-3 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
+          {([['goods', 'グッズ'], ['food', 'フード'], ['all', '両方']] as const).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={filters.kind === k}
+              onClick={() => setFilters((f) => ({ ...f, kind: k, category: f.kind === k ? f.category : 'all' }))}
+              className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {categories.length > 0 && (
         <div className="no-scrollbar -mx-3 flex gap-x-5 overflow-x-auto px-3 pt-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="種類で絞り込み">
-          {([['all', 'すべて'], ...CATEGORIES] as const)
+          {([['all', 'すべて'], ...categories] as const)
             .filter(([k]) => k === 'all' || k === filters.category || usedCategories.has(k))
             .map(([k, label]) => {
               const on = filters.category === k
@@ -386,6 +416,7 @@ export default function App() {
               )
             })}
         </div>
+        )}
         <div className="flex items-center gap-4">
           <p className="mr-auto text-xs text-sub">
             {visible.length}件
@@ -401,7 +432,7 @@ export default function App() {
             label="振り分け"
             value={filters.decision}
             onChange={(v) => setF('decision', v as Filters['decision'])}
-            options={[['all', 'すべて', all.length], ['buy', '買う', totals.buy.count], ['maybe', '検討', totals.maybe.count], ['none', '未分類', totals.none]]}
+            options={[['all', 'すべて', inKind.length], ['buy', '買う', totals.buy.count], ['maybe', '検討', totals.maybe.count], ['none', '未分類', totals.none]]}
           />
           <FilterSelect id="sort" label="並び替え" value={filters.sort} onChange={(v) => setF('sort', v as Filters['sort'])} options={[['new', '新着順'], ['priceDesc', '高い順'], ['priceAsc', '安い順']]} />
         </div>
@@ -427,7 +458,7 @@ export default function App() {
 
         {all.length === 0 ? (
           <div className="grid justify-items-center gap-3 rounded-3xl bg-soft px-4 py-12 text-center">
-            <p className="text-lg font-bold">まだグッズがありません</p>
+            <p className="text-lg font-bold">まだ商品がありません</p>
             <p className="max-w-md text-sm text-sub">
               {loadError ? '商品データ（goods.json）を読み込めませんでした。' : '自動取得のデータがまだないか、取得できていません。'}
               公式サイトのグッズページからブックマークレットで取り込むか、手動で追加してください。
@@ -442,7 +473,7 @@ export default function App() {
             </div>
           </div>
         ) : visible.length === 0 ? (
-          <p className="py-16 text-center text-sub">条件に合うグッズがありません。</p>
+          <p className="py-16 text-center text-sub">条件に合うものがありません。</p>
         ) : (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5">
             {visible.map((g) => (
@@ -451,7 +482,7 @@ export default function App() {
           </div>
         )}
         <p className="mt-8 text-xs text-sub">
-          表示中の合計 {yen(visibleSum)}　商品データ更新 {formatDateTime(updatedAt)}{user.importedAt && `　最終取り込み ${formatDateTime(user.importedAt)}`}
+          表示中の合計 {yen(visibleSum)}　商品データ更新 {formatDateTime(filters.kind === 'food' ? foodUpdatedAt : updatedAt)}{user.importedAt && `　最終取り込み ${formatDateTime(user.importedAt)}`}
         </p>
         <p className="mt-2 text-xs text-sub">
           価格は税込です。商品情報・画像の出典：東京ディズニーリゾート公式サイト。価格・発売日は変更されることがあります。最新情報は公式サイト・アプリでご確認ください。本アプリは個人用の非公式ツールです。
@@ -476,7 +507,7 @@ export default function App() {
         </div>
       )}
 
-      <ItemDialog open={editing.open} item={editing.item} onClose={() => setEditing({ open: false, item: null })} onSave={saveItem} onDelete={deleteItem} />
+      <ItemDialog open={editing.open} item={editing.item} food={filters.kind === 'food'} onClose={() => setEditing({ open: false, item: null })} onSave={saveItem} onDelete={deleteItem} />
       <DataDialog
         open={dataOpen}
         tab={dataTab}

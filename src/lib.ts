@@ -1,4 +1,4 @@
-import type { Category } from './category'
+import { type Category } from './category'
 
 export type Decision = 'buy' | 'maybe'
 export type Park = 'TDL' | 'TDS' | '共通' | ''
@@ -18,6 +18,14 @@ export interface Goods {
   firstSeen?: string
   removedAt?: string
   memo?: string
+  /** フードのときだけ付く。付いていなければグッズ */
+  kind?: 'food'
+  /** 値段が複数あるメニューの区別（例：単品、コーヒー付き） */
+  option?: string
+  /** 販売店舗 */
+  shops?: string[]
+  /** 販売終了日（すべての店舗で終わる日）。決まっていなければ空 */
+  endDate?: string
   source: Source
   /** 最後に変更した時刻（ミリ秒）。端末間同期で新しい方を残すのに使う */
   t?: number
@@ -35,6 +43,9 @@ export interface GoodsFile {
   items: Omit<Goods, 'source'>[]
   announcements: Announcement[]
 }
+
+/** public/data/food.json（形は goods.json と同じ。グッズの自動取得で消えないよう別ファイル） */
+export type FoodFile = Omit<GoodsFile, 'announcements'>
 
 export interface Pick {
   decision?: Decision
@@ -95,6 +106,18 @@ export function imageSrc(url: string): string {
   return import.meta.env.BASE_URL + url.replace(/^\//, '')
 }
 
+/** 販売が終わったもの（公式から消えた、または販売終了日を過ぎた） */
+export const isEnded = (g: Goods) => !!g.removedAt || (!!g.endDate && g.endDate < today())
+
+/** 写真の角に出す札。販売中が大半なので、発売前・もうすぐ終わる・終わったときだけ出す */
+export function statusLabel(g: Goods): string {
+  if (g.removedAt) return '掲載終了'
+  if (isEnded(g)) return '販売終了'
+  if (g.saleStatus === 'upcoming') return g.releaseDate ? `${monthDay(g.releaseDate)} 発売` : '発売予定'
+  if (g.endDate && (Date.parse(g.endDate) - Date.parse(today())) / 86400000 <= 14) return `${monthDay(g.endDate)}まで`
+  return ''
+}
+
 const PARKS: Park[] = ['TDL', 'TDS', '共通', '']
 
 /** 外部から来たデータ（取り込み・インポート）を安全な形にそろえる */
@@ -120,6 +143,14 @@ export function normalizeGoods(o: Partial<Goods> & Record<string, unknown>, sour
     firstSeen: /^\d{4}-\d{2}-\d{2}$/.test(String(o.firstSeen ?? '')) ? String(o.firstSeen) : today(),
     removedAt: o.removedAt ? String(o.removedAt) : undefined,
     memo: o.memo ? String(o.memo) : undefined,
+    ...(o.kind === 'food' || String(o.id ?? '').startsWith('food_')
+      ? {
+          kind: 'food' as const,
+          option: String(o.option ?? '').trim(),
+          shops: Array.isArray(o.shops) ? o.shops.map((s) => String(s).trim()).filter(Boolean) : [],
+          endDate: /^\d{4}-\d{2}-\d{2}$/.test(String(o.endDate ?? '')) ? String(o.endDate) : '',
+        }
+      : {}),
     source,
     t: stamp(o.t),
   }
@@ -222,6 +253,7 @@ export function saveUserData(d: UserData): boolean {
 }
 
 export interface Filters {
+  kind: 'goods' | 'food' | 'all'
   decision: 'all' | 'buy' | 'maybe' | 'none'
   sale: 'all' | 'onsale' | 'upcoming'
   park: 'all' | 'TDL' | 'TDS'
@@ -229,7 +261,7 @@ export interface Filters {
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
 }
-export const defaultFilters: Filters = { decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new' }
+export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new' }
 
 /** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
 export function matchPark(p: Park, f: Filters['park']) {

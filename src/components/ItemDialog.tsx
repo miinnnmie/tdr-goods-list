@@ -5,14 +5,15 @@ import { Modal, btn, field } from './Modal'
 interface Props {
   open: boolean
   item: Goods | null // null = 新規追加
+  food: boolean // 新規追加のとき、最初からフードを選んでおくか
   onClose: () => void
   onSave: (g: Goods) => void
   onDelete: (g: Goods) => void
 }
 
-const blank = { name: '', price: '', imageUrl: '', officialUrl: '', releaseDate: '', park: '' as Park, series: '', memo: '', upcoming: false }
+const blank = { name: '', price: '', imageUrl: '', officialUrl: '', releaseDate: '', park: '' as Park, series: '', memo: '', upcoming: false, food: false, shops: '', endDate: '' }
 
-export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
+export function ItemDialog({ open, item, food, onClose, onSave, onDelete }: Props) {
   const [f, setF] = useState(blank)
   const [err, setErr] = useState('')
   useEffect(() => {
@@ -30,10 +31,13 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
             series: item.series,
             memo: item.memo ?? '',
             upcoming: item.saleStatus === 'upcoming',
+            food: item.kind === 'food',
+            shops: item.shops?.join('、') ?? '',
+            endDate: item.endDate ?? '',
           }
-        : blank,
+        : { ...blank, food },
     )
-  }, [open, item])
+  }, [open, item, food])
 
   const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setF((s) => ({ ...s, [k]: v }))
 
@@ -54,6 +58,10 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
         memo: f.memo.trim() || undefined,
         firstSeen: item?.firstSeen,
         isNew: item?.isNew,
+        kind: f.food ? 'food' : undefined,
+        option: item?.option,
+        shops: f.shops.split(/[、,]/),
+        endDate: f.endDate,
       },
       item?.source === 'imported' ? 'imported' : 'manual',
     )
@@ -74,7 +82,7 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
   return (
     <Modal
       open={open}
-      title={item ? 'グッズを編集' : 'グッズを手動で追加'}
+      title={item ? '編集' : '手動で追加'}
       onClose={onClose}
       footer={
         <>
@@ -93,6 +101,15 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
       }
     >
       <form id="item-form" onSubmit={submit} className="grid gap-3.5">
+        {!item && (
+          <div className="grid grid-cols-2 rounded-xl bg-soft p-1" role="group" aria-label="グッズかフードか">
+            {([[false, 'グッズ'], [true, 'フード']] as const).map(([v, label]) => (
+              <button key={label} type="button" aria-pressed={f.food === v} onClick={() => set('food', v)} className={`min-h-10 rounded-lg text-sm ${f.food === v ? 'bg-white font-bold text-buy shadow-sm' : ''}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-[96px_minmax(0,1fr)] items-start gap-3">
           {preview ? <img src={preview} alt="" className="aspect-square w-24 rounded-xl border border-line object-cover" /> : <div className="aspect-square w-24 rounded-xl bg-soft" />}
           <div className="grid gap-2">
@@ -156,6 +173,18 @@ export function ItemDialog({ open, item, onClose, onSave, onDelete }: Props) {
             発売予定
           </label>
         </div>
+        {f.food && (
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid min-w-0 gap-1 text-sm font-bold">
+              販売店舗
+              <input id="it-shops" className={`${field} min-w-0`} value={f.shops} onChange={(e) => set('shops', e.target.value)} />
+            </label>
+            <label className="grid min-w-0 gap-1 text-sm font-bold">
+              販売終了日
+              <input id="it-end" className={`${field} min-w-0`} type="date" value={f.endDate} onChange={(e) => set('endDate', e.target.value)} />
+            </label>
+          </div>
+        )}
         <label className="grid gap-1 text-sm font-bold">
           シリーズ・イベント名
           <input id="it-series" className={field} value={f.series} onChange={(e) => set('series', e.target.value)} />

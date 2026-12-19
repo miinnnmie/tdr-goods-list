@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { DECISION_LABEL, PARK_LABEL, imageSrc, monthDay, yen, type Decision, type Goods, type Pick } from '../lib'
+import { DECISION_LABEL, PARK_LABEL, imageSrc, statusLabel, yen, type Decision, type Goods, type Pick } from '../lib'
 
 interface Props {
   item: Goods
@@ -11,11 +11,12 @@ interface Props {
 
 function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
   const [imgError, setImgError] = useState(false)
+  const [allShops, setAllShops] = useState(false)
   const src = imageSrc(item.imageUrl)
   const d = pick.decision
   const ring = d === 'buy' ? 'border-buy ring-1 ring-buy' : d === 'maybe' ? 'border-maybe ring-1 ring-maybe' : 'border-line'
-  // 販売中が大半なので札は付けず、それ以外のときだけ知らせる
-  const label = item.removedAt ? '掲載終了' : item.saleStatus === 'upcoming' ? (item.releaseDate ? `${monthDay(item.releaseDate)} 発売` : '発売予定') : ''
+  const label = statusLabel(item)
+  const shops = item.shops ?? []
 
   const photo =
     src && !imgError ? (
@@ -49,6 +50,26 @@ function GoodsCardBase({ item, pick, onDecision, onQuantity, onEdit }: Props) {
           <span className="text-[15px] font-bold leading-snug tabular-nums sm:text-lg sm:leading-normal">{yen(item.price)}</span>
           <span className="min-h-[1lh] whitespace-nowrap text-[10px] leading-tight text-sub sm:min-h-0 sm:text-xs">{PARK_LABEL[item.park]}</span>
         </p>
+        {item.kind === 'food' && (
+          // ボタンの高さが隣とそろうよう、中身がなくても2行分を空けておく
+          <div className="text-[10px] leading-tight text-sub sm:text-xs">
+            <button type="button" aria-expanded={allShops} aria-label={`販売店舗：${shops.join('、')}`} onClick={() => setAllShops((v) => !v)} className="block w-full py-0.5 text-left">
+              {allShops ? (
+                shops.map((s) => (
+                  <span key={s} className="block border-b border-line py-0.5 [overflow-wrap:anywhere]">
+                    {s}
+                  </span>
+                ))
+              ) : (
+                <span className="block min-h-[1lh] truncate underline decoration-line underline-offset-2">
+                  {shops.length > 1 && `${shops.length}店・`}
+                  {shops[0]}
+                </span>
+              )}
+            </button>
+            <p className={`min-h-[1lh] font-bold text-ink ${allShops ? '[overflow-wrap:anywhere]' : 'truncate'}`}>{item.option}</p>
+          </div>
+        )}
         {item.memo && <p className="text-xs text-sub [overflow-wrap:anywhere]">{item.memo}</p>}
 
         <div className="mt-1 grid grid-cols-2 gap-1 sm:mt-1.5 sm:gap-1.5" role="group" aria-label="振り分け">

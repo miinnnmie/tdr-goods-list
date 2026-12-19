@@ -17,7 +17,20 @@ export const CATEGORIES = [
   ['other', 'そのほか'],
 ] as const
 
-export type Category = (typeof CATEGORIES)[number][0]
+/** フードの種類 */
+export const FOOD_CATEGORIES = [
+  ['popcorn', 'ポップコーン'],
+  ['sweets', 'スイーツ'],
+  ['snack', '軽食'],
+  ['meal', '食事'],
+  ['kids', 'お子様メニュー'],
+  ['drink', 'ドリンク'],
+  ['alcohol', 'お酒'],
+  ['souvenir', 'スーベニア'],
+  ['foodOther', 'そのほか'],
+] as const
+
+export type Category = (typeof CATEGORIES)[number][0] | (typeof FOOD_CATEGORIES)[number][0]
 
 const RULES: [Category, RegExp][] = [
   ['charm', /カチューシャホルダー|ロケットカバー/],
@@ -34,12 +47,30 @@ const RULES: [Category, RegExp][] = [
   ['home', /タオル|クッション|ブランケット|毛布|マット|シート|クロス|スタンド|ミラー|コーム|バス|入浴|オルゴール|ランタン|リース|しめ飾り|傘|ポケット|タッセル|小物入れ|時計/],
 ]
 
+/** フード用。かっこの中（味や材料）は見ずに判定する */
+const FOOD_RULES: [Category, RegExp][] = [
+  ['popcorn', /ポップコーン(?!スープ)|シーズニング/],
+  ['souvenir', /スーベニア/],
+  ['kids', /お子様|キッズ・|キッズセット|バンビーノ|リトル.*セット|スチームボート/],
+  ['alcohol', /ワイン|カクテル|ビール|ビア(?!ン)|ハイボール|日本酒|サワー(?!クリーム)|ウイスキー/],
+  ['snack', /デミグラス|プレッツェル|シェパーズパイ/],
+  ['sweets', /ケーキ|サンデー|チュロス|ドーナツ|クッキー|ワッフル|パフェ|プリン(?!グ)|ゼリー|ムース|アイス(?:バー|クリーム)|モンブラン|マカロン|メロンパン|リボンパン|グミ|キャンディー|ガレット|ガナッシュ|クロワッサン|マフィン|ブラウニー|パンナコッタ|ティラミス|マチェドニア|パネットーネ|キアッケレ|スウィーツ|スイーツ|デザート|チョコレート(?=$|（)(?<!ホットチョコレート|ホットホワイトチョコレート)|リトルグリーンまん/],
+  ['meal', /スープ|チャウダー|ミネストローネ|コンソメ/],
+  ['drink', /ドリンク|ティー$|ティー(?=[（・])|ラテ|カフェモカ|ココア|コーヒー|ソーダ|ラッシー|レモネード|パンチ|オレ|ホット(?:ホワイト)?チョコレート|エスプレッソ|ジュース|茶$/],
+  ['snack', /レッグ|ソーセージ|ドッグ|まん|ロール|ナゲット|ハッシュドポテト|トルティーヤチップス|ピザ|ピッツァ|カルツォーネ|サンド|ブレッド|コロッケ|ゼッポリーネ|スナックボックス|バケット|サラダ|スモーブロー|マゼラン/],
+  ['meal', /セット|コース|ブッフェ|プレート|ライス|カレー|麺|パスタ|スパゲッティ|ペンネ|ニョッキ|リガトーニ|バーガー|茶漬け|丼|膳|重|雑煮|料理|メニュー/],
+]
+
 const cache = new Map<string, Category>()
-export function categoryOf(name: string): Category {
-  let c = cache.get(name)
+export function categoryOf(g: { name: string; kind?: 'food' }): Category {
+  const key = (g.kind ?? '') + g.name
+  let c = cache.get(key)
   if (!c) {
-    c = RULES.find(([, re]) => re.test(name))?.[0] ?? 'other'
-    cache.set(name, c)
+    if (g.kind === 'food') {
+      const base = g.name.replace(/（[^）]*）|\([^)]*\)|【[^】]*】/g, '').trim()
+      c = FOOD_RULES.find(([, re]) => re.test(base))?.[0] ?? 'foodOther'
+    } else c = RULES.find(([, re]) => re.test(g.name))?.[0] ?? 'other'
+    cache.set(key, c)
   }
   return c
 }
