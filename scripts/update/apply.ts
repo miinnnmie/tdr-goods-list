@@ -104,15 +104,17 @@ for (const kind of ['goods', 'food'] as const) {
     checkItem(map.get(c.id)!)
   }
   for (const g of add) {
-    if (map.has(g.id) || !(kind === 'goods' ? /^\d+$/ : /^food_\d+(_\d+)?$/).test(g.id)) {
+    if (!(kind === 'goods' ? /^\d+$/ : /^food_\d+(_\d+)?$/).test(g.id)) {
       problems.push(`新しい商品の番号がおかしい：${g.id}`)
       continue
     }
+    // 前の回の更新がまだ公開されていないと、手元にはもうあることがある。そのときは最初に見つけた日を残す
+    const had = map.get(g.id)
     const num = g.id.split('_')[kind === 'food' ? 1 : 0]
-    const item = { ...g, ...(kind === 'food' ? { kind: 'food' } : {}), officialUrl: `https://www.tokyodisneyresort.jp/${kind}/${num}/`, firstSeen: today } as Item
+    const item = { ...g, ...(kind === 'food' ? { kind: 'food' } : {}), officialUrl: `https://www.tokyodisneyresort.jp/${kind}/${num}/`, firstSeen: had?.firstSeen ?? today } as Item
     checkItem(item)
     map.set(g.id, item)
-    lines.push(`新商品　${g.name}　¥${g.price}`)
+    if (!had) lines.push(`新商品　${g.name}　¥${g.price}`)
   }
   for (const id of removed) {
     const g = map.get(id)

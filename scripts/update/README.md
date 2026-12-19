@@ -13,8 +13,8 @@
 
 ## 手順
 
-1. GitHub Desktop の権限を先に求める（`request_access`、アプリは GitHub Desktop）。`tdr-goods-list` が開いていることと、変更が0件で Push 待ちがないことを見る。別の変更が残っていたら、止めて報告する。
-   権限がもらえないときも 2〜4 は進め、5 の「Push できないとき」へ。
+1. GitHub Desktop の権限を先に求める（`request_access`、アプリは GitHub Desktop）。`tdr-goods-list` が開いていることと、残っている変更が `public/data` の3つ以内だけなことを見る（前の回の未公開分なので、そのまま続けてよい）。ほかの変更が残っていたら、止めて報告する。
+   人がいない自動実行では、この権限はもらえない（2026年12月19日に確認）。そのときも 2〜4 は進め、5 の「Push できないとき」へ。別のやり方で Push しようとしない。
    （この Mac の `git` と `python3` は使えない。Commit の確認は `.git/logs/HEAD` を見る）
 2. アプリ内ブラウザで `https://www.tokyodisneyresort.jp/tdl/goods.html` を開き、`javascript_tool` で次を動かす。
 
@@ -36,7 +36,7 @@
    - 変更が `public/data` の3つ以内だけか確かめる。0件と出たら Fetch origin を押すと更新される。違うファイルがあれば止める
    - Summary は「商品データを更新（2026/12/25）」の形（今日の日付）。Description は、その回の決まりにある Co-Authored-By の行
    - Commit to main → `.git/logs/HEAD` で確認 → Push origin
-   - Push できないとき：データはそのまま残し、「GitHub Desktop で Commit to main → Push origin を押すと公開されます」と報告する
+   - Push できないとき：データはそのまま残し、「『公開して』と返事をもらえれば公開します」と報告する。返事が来たら、もう一度 `request_access` をして、この 5 の手順で公開する
 6. 1分ほど待ち、`https://miinnnmie.github.io/tdr-goods-list/data/goods.json` の `updatedAt` が新しくなったか見る。
 
 ## 報告
