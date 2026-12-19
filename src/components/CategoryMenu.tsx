@@ -22,7 +22,7 @@ export function CategoryMenu<K extends string>({ open, onClose, top, options, va
   return (
     <dialog
       ref={ref}
-      aria-label="種類のメニュー"
+      aria-label="メニュー"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       className="m-0 h-dvh max-h-none w-[min(300px,82vw)] max-w-none overflow-y-auto overscroll-contain bg-white p-0 text-ink open:animate-[slide-in_0.18s_ease-out]"

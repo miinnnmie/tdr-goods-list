@@ -16,7 +16,7 @@ interface Props {
   onPick: (d: Shown) => void
 }
 
-/** 買う・検討の合計。スクロールしても上に残る。押すとその商品だけを表示する */
+/** 買う・検討の合計。押すとその商品だけを表示する */
 export function Summary({ totals, food, grandSum, active, onPick }: Props) {
   const side = (k: Shown) => {
     const t = totals[k]
@@ -33,7 +33,7 @@ export function Summary({ totals, food, grandSum, active, onPick }: Props) {
     )
   }
   return (
-    <section aria-label="集計" className="sticky top-0 z-20 border-y border-line bg-white">
+    <section aria-label="集計" className="border-y border-line bg-white">
       <div className={`mx-auto grid max-w-6xl divide-x divide-line ${food ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {food && side('eat')}
         {side('buy')}

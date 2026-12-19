@@ -389,7 +389,10 @@ export default function App() {
           key={k}
           type="button"
           aria-pressed={filters.kind === k}
-          onClick={() => setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))}
+          onClick={() => {
+            window.scrollTo(0, 0)
+            setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))
+          }}
           className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
         >
           {label}
@@ -400,63 +403,68 @@ export default function App() {
 
   return (
     <div className="min-h-dvh pb-16">
-      <header className="mx-auto flex max-w-6xl items-center gap-3.5 px-3 pb-2 pt-[max(10px,env(safe-area-inset-top))] sm:px-4">
-        <h1 className="sr-only">パークメモ</h1>
-        <button type="button" aria-label="種類のメニューを開く" aria-haspopup="dialog" onClick={() => setCatOpen(true)} className="-mx-2 grid size-11 shrink-0 place-items-center rounded-lg">
-          <svg viewBox="0 0 22 16" className="w-5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M1 1h20M1 8h20M1 15h20" />
-          </svg>
-        </button>
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">キーワード検索</span>
-          <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
-        </label>
-        <FilterSelect
-          id="park"
-          label="エリア"
-          value={filters.park}
-          onChange={(v) => setF('park', v)}
-          options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]}
-          groups={([['TDL', 'ランドのエリア'], ['TDS', 'シーのエリア']] as const).map(([p, label]) => ({
-            label,
-            options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
-          }))}
-        />
-        <details ref={menuRef} className="relative">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold">設定</summary>
-          <nav aria-label="設定" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 overflow-hidden rounded-xl border border-line bg-white text-sm font-bold text-ink shadow-lg [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
-            <div className="justify-between border-b border-line sm:hidden!" role="group" aria-label="横に並べる数">
-              表示
-              <span className="grid grid-cols-2 rounded-lg bg-soft p-1">
-                {([2, 3] as const).map((n) => (
-                  <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-4 ${filters.cols === n ? 'bg-white text-buy shadow-sm' : 'font-normal'}`}>
-                    {n}列
-                  </button>
-                ))}
-              </span>
-            </div>
-            <button type="button" onClick={() => openData('sync')}>
-              端末間の同期
-            </button>
-            <button type="button" onClick={() => openData('backup')}>
-              バックアップ
-            </button>
-          </nav>
-        </details>
-      </header>
+      {/* スクロールしても上に残す（横向きのスマホなど、画面が低いときは商品が隠れるので残さない） */}
+      <div className="sticky top-0 z-30 bg-white [@media(height<30rem)]:static">
+        <header className="mx-auto flex max-w-6xl items-center gap-3.5 px-3 pb-2 pt-[max(10px,env(safe-area-inset-top))] sm:px-4">
+          <h1 className="sr-only">パークメモ</h1>
+          <button type="button" aria-label="メニューを開く" aria-haspopup="dialog" onClick={() => setCatOpen(true)} className="-mx-2 grid size-11 shrink-0 place-items-center rounded-lg">
+            <svg viewBox="0 0 22 16" className="w-5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M1 1h20M1 8h20M1 15h20" />
+            </svg>
+          </button>
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">キーワード検索</span>
+            <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
+          </label>
+          <FilterSelect
+            id="park"
+            label="エリア"
+            value={filters.park}
+            onChange={(v) => setF('park', v)}
+            options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]}
+            groups={([['TDL', 'ランドのエリア'], ['TDS', 'シーのエリア']] as const).map(([p, label]) => ({
+              label,
+              options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
+            }))}
+          />
+          <details ref={menuRef} className="relative">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center text-sm font-bold">設定</summary>
+            <nav aria-label="設定" onClick={closeMenu} className="absolute right-0 top-full z-40 grid w-64 overflow-hidden rounded-xl border border-line bg-white text-sm font-bold text-ink shadow-lg [&>*]:flex [&>*]:min-h-12 [&>*]:items-center [&>*]:px-4 [&>*]:text-left">
+              <div className="justify-between border-b border-line sm:hidden!" role="group" aria-label="横に並べる数">
+                表示
+                <span className="grid grid-cols-2 rounded-lg bg-soft p-1">
+                  {([2, 3] as const).map((n) => (
+                    <button key={n} type="button" aria-pressed={filters.cols === n} onClick={() => setF('cols', n)} className={`min-h-9 rounded-md px-4 ${filters.cols === n ? 'bg-white text-buy shadow-sm' : 'font-normal'}`}>
+                      {n}列
+                    </button>
+                  ))}
+                </span>
+              </div>
+              <button type="button" onClick={() => openData('sync')}>
+                端末間の同期
+              </button>
+              <button type="button" onClick={() => openData('backup')}>
+                バックアップ
+              </button>
+            </nav>
+          </details>
+        </header>
 
-      <Summary totals={totals} grandSum={grandSum} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
+        <Summary totals={totals} grandSum={grandSum} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
+      </div>
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
-        <div className="mt-3">{kindSwitch}</div>
-        {filters.category !== 'all' && (
-          <div className="flex items-center pt-1">
-            <h2 className="text-base font-bold">{categories.find((c) => c.key === filters.category)?.label}</h2>
+        <div className="flex min-h-11 items-center pt-1">
+          <h2 className="text-base font-bold">
+            {filters.kind === 'food' ? 'フード' : 'グッズ'}
+            {filters.category !== 'all' && `：${categories.find((c) => c.key === filters.category)?.label}`}
+          </h2>
+          {filters.category !== 'all' && (
             <button type="button" onClick={() => setF('category', 'all')} className="ml-1 min-h-11 px-2 text-sm text-sub underline">
               すべてに戻す
             </button>
-          </div>
-        )}
+          )}
+        </div>
         <div className="flex items-center gap-4">
           <p className="mr-auto text-xs text-sub">
             {visible.length}件
@@ -556,6 +564,7 @@ export default function App() {
         onPick={(k) => {
           setF('category', k)
           setCatOpen(false)
+          window.scrollTo(0, 0)
         }}
       />
       <ItemDialog open={editing.open} item={editing.item} food={filters.kind === 'food'} onClose={() => setEditing({ open: false, item: null })} onSave={saveItem} onDelete={deleteItem} />
