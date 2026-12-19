@@ -6,7 +6,7 @@ import { DataDialog, type DataTab } from './components/DataDialog'
 import { GoodsCard } from './components/GoodsCard'
 import { ItemDialog } from './components/ItemDialog'
 import { btn } from './components/Modal'
-import { Summary, type Totals } from './components/Summary'
+import { Summary, TotalBar, type Totals } from './components/Summary'
 import {
   emptyUserData,
   formatDateTime,
@@ -402,7 +402,7 @@ export default function App() {
   )
 
   return (
-    <div className="min-h-dvh pb-16">
+    <div className="min-h-dvh pb-[calc(80px+env(safe-area-inset-bottom))]">
       {/* スクロールしても上に残す（横向きのスマホなど、画面が低いときは商品が隠れるので残さない） */}
       <div className="sticky top-0 z-30 bg-white [@media(height<30rem)]:static">
         <header className="mx-auto flex max-w-6xl items-center gap-3.5 px-3 pb-2 pt-[max(10px,env(safe-area-inset-top))] sm:px-4">
@@ -450,7 +450,7 @@ export default function App() {
           </details>
         </header>
 
-        <Summary totals={totals} grandSum={grandSum} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
+        <Summary totals={totals} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
       </div>
 
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
@@ -537,8 +537,10 @@ export default function App() {
         </p>
       </main>
 
+      <TotalBar totals={totals} grandSum={grandSum} />
+
       {toast && (
-        <div role="status" className="fixed bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-sm text-white shadow-xl">
+        <div role="status" className="fixed bottom-[calc(60px+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-sm text-white shadow-xl">
           <span>{toast.text}</span>
           {toast.undo && (
             <button

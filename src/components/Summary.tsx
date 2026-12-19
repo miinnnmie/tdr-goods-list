@@ -10,45 +10,49 @@ export interface Totals {
 interface Props {
   totals: Totals
   food: boolean
-  /** グッズとフードを合わせた金額（検討も含む） */
-  grandSum: number
   active: Filters['decision']
-  onPick: (d: Shown) => void
+  onPick: (d: 'all' | Shown) => void
 }
 
-/** 買う・検討の合計。押すとその商品だけを表示する */
-export function Summary({ totals, food, grandSum, active, onPick }: Props) {
-  const side = (k: Shown) => {
-    const t = totals[k]
+/** すべて / 買う / 検討の切り替え。金額も一緒に出す。選んでいるものをもう一度押すと「すべて」に戻る */
+export function Summary({ totals, food, active, onPick }: Props) {
+  const tab = (k: 'all' | Shown) => {
     const on = active === k
-    const color = k === 'maybe' ? 'text-maybe-ink' : 'text-buy'
-    const fill = on ? (k === 'maybe' ? 'bg-maybe-soft shadow-[inset_0_-3px_var(--color-maybe)]' : 'bg-buy-soft shadow-[inset_0_-3px_var(--color-buy)]') : ''
+    const t = k === 'all' ? null : totals[k]
+    const tone = k === 'maybe' ? 'border-maybe text-maybe-ink' : 'border-buy text-buy'
     return (
-      <button type="button" onClick={() => onPick(k)} aria-pressed={on} className={`py-2 text-left ${food ? 'px-2.5 sm:px-3.5' : 'px-3.5'} ${fill}`}>
-        <span className={`block text-xs font-bold ${color}`}>
-          {SHOWN_LABEL[k]} {t.count}点{t.qty !== t.count && `・${t.qty}個`}
-        </span>
-        <span className={`block whitespace-nowrap font-bold leading-tight tabular-nums ${food ? 'text-lg sm:text-[22px]' : 'text-[22px]'}`}>{yen(t.sum)}</span>
+      <button key={k} type="button" onClick={() => onPick(k)} aria-pressed={on} className={`flex min-h-11 shrink-0 items-baseline gap-1 whitespace-nowrap border-b-3 pt-2 leading-6! ${food ? 'text-[13px] sm:text-sm' : 'text-sm'} ${on ? `font-bold ${tone}` : 'border-transparent'}`}>
+        {k === 'all' ? 'すべて' : SHOWN_LABEL[k]}
+        {t && (
+          <>
+            <span className={`text-xs font-normal text-sub ${food ? 'max-sm:sr-only' : ''}`}>{t.count}点</span>
+            <b className={`leading-6! tabular-nums ${food ? 'text-[15px] sm:text-base' : 'text-base'}`}>{yen(t.sum)}</b>
+          </>
+        )}
       </button>
     )
   }
   return (
-    <section aria-label="集計" className="border-y border-line bg-white">
-      <div className={`mx-auto grid max-w-6xl divide-x divide-line ${food ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        {food && side('eat')}
-        {side('buy')}
-        {side('maybe')}
+    <section aria-label="振り分けの切り替え" className="border-b border-line bg-white">
+      <div className={`mx-auto flex max-w-6xl overflow-x-auto px-3 [scrollbar-width:none] sm:gap-8 sm:px-4 ${food ? 'gap-3' : 'gap-5'}`}>
+        {(food ? (['all', 'eat', 'buy', 'maybe'] as const) : (['all', 'buy', 'maybe'] as const)).map(tab)}
       </div>
-      <div className="border-t border-line">
-        <p className={`mx-auto flex max-w-6xl items-baseline justify-between gap-2 whitespace-nowrap py-1.5 text-xs text-sub ${food ? 'px-2.5 sm:px-3.5' : 'px-3.5'}`}>
-          <span>
-            合計 <b className="ml-1 text-base tabular-nums text-ink">{yen(totals.eat.sum + totals.buy.sum + totals.maybe.sum)}</b>
-          </span>
-          <span>
-            グッズ＋フード <b className="ml-1 text-sm tabular-nums text-ink">{yen(grandSum)}</b>
-          </span>
-        </p>
-      </div>
+    </section>
+  )
+}
+
+/** 合計（検討も含む）。画面の下にいつも出しておく */
+export function TotalBar({ totals, grandSum }: { totals: Totals; grandSum: number }) {
+  return (
+    <section aria-label="合計" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
+      <p className="mx-auto flex min-h-12 max-w-6xl items-center justify-between gap-2 whitespace-nowrap px-3.5 text-xs text-sub">
+        <span>
+          合計 <b className="ml-1 text-lg tabular-nums text-ink">{yen(totals.eat.sum + totals.buy.sum + totals.maybe.sum)}</b>
+        </span>
+        <span>
+          グッズ＋フード <b className="ml-1 text-base tabular-nums text-ink">{yen(grandSum)}</b>
+        </span>
+      </p>
     </section>
   )
 }
