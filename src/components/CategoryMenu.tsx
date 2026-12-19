@@ -16,20 +16,25 @@ export function CategoryMenu<K extends string>({ open, onClose, top, options, va
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (open && !d.open) d.showModal()
+    if (open && !d.open) {
+      d.showModal()
+      // そのままだと「閉じる」が選ばれて枠が出るので、メニュー自体を選んだ状態にする
+      d.focus()
+    }
     if (!open && d.open) d.close()
   }, [open])
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       aria-label="メニュー"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 h-dvh max-h-none w-[min(300px,82vw)] max-w-none overflow-y-auto overscroll-contain bg-white p-0 text-ink open:animate-[slide-in_0.18s_ease-out]"
+      className="m-0 h-dvh max-h-none w-[min(300px,82vw)] max-w-none overflow-y-auto overscroll-contain bg-white p-0 text-ink outline-none open:animate-[slide-in_0.18s_ease-out]"
     >
       <div className="min-h-full pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(10px,env(safe-area-inset-top))]">
         <div className="flex justify-end px-3">
-          <button type="button" onClick={onClose} className="min-h-11 px-1 text-sm">
+          <button type="button" onClick={onClose} className="min-h-11 px-2 text-sm -outline-offset-2!">
             閉じる
           </button>
         </div>
