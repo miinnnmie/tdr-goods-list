@@ -353,6 +353,7 @@ function Row({ children, g, sv, souvenirs, qty, shops, off, date, file, areas }:
 }
 
 function Shop({ name, sv, souvenirs, date, file, area }: { name: string; sv?: Souvenir; souvenirs: SouvenirFile | null; date: string; file: HoursFile | null; area: string }) {
+  const [open, setOpen] = useState(false)
   const info = file?.shops[name]
   const time = file ? hoursOn(file, name, date) : null
   const row = souvenirAt(sv, name, date)
@@ -392,10 +393,16 @@ function Shop({ name, sv, souvenirs, date, file, area }: { name: string; sv?: So
         {info && tags.length === 0 && <span>予約・モバイルオーダーの対象外</span>}
       </div>
       {sv && row && (
-        <div className="mt-2 rounded-xl bg-soft p-2.5">
-          <p className="text-xs font-bold">{foods.length ? `対象フード${foods.length > 1 ? '（どれか1つに付けられます）' : ''}` : '対象フード'}</p>
-          {foods.length ? (
-            <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="mt-2 rounded-xl bg-soft">
+          <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-h-11 w-full items-center gap-2 px-2.5 text-left text-xs">
+            <b>対象フード</b>
+            {foods.length > 0 && <span className="text-sub">{foods.length > 1 ? `${foods.length}種類（どれか1つに付けられます）` : '1種類'}</span>}
+            <svg viewBox="0 0 10 6" className={`ml-auto w-2.5 shrink-0 ${open ? 'rotate-180' : ''}`} fill="currentColor" aria-hidden="true">
+              <path d="M0 0h10L5 6z" />
+            </svg>
+          </button>
+          {!open ? null : foods.length ? (
+            <ul className="grid grid-cols-3 gap-2 px-2.5 pb-2.5 sm:grid-cols-4">
               {foods.map((f) => (
                 <li key={f.key}>
                   <Target id={f.id} name={f.name} image={f.image} />
@@ -403,7 +410,7 @@ function Shop({ name, sv, souvenirs, date, file, area }: { name: string; sv?: So
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-xs text-sub">メニュー名が公式サイトに載っていません。商品名を押して、公式ページで確認してください。</p>
+            <p className="px-2.5 pb-2.5 text-xs text-sub">メニュー名が公式サイトに載っていません。商品名を押して、公式ページで確認してください。</p>
           )}
         </div>
       )}
