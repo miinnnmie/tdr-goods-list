@@ -35,9 +35,9 @@ const kindOf = (g: Goods): Kind => (shownDecision(g, 'buy') === 'buy' ? 'souveni
 /** お店の条件での絞り込み */
 const CONDITIONS = {
   mobile: ['モバイルオーダー', (i: ShopInfo) => !!i.mobile],
-  noReserve: ['予約必須ではない', (i: ShopInfo, date: string) => !i.reserve && !needsStandby(i, date)],
-  priority: ['席の事前予約', (i: ShopInfo) => !!i.priority],
-  must: ['予約・パスが必要', (i: ShopInfo, date: string) => !!i.reserve || needsStandby(i, date)],
+  priority: ['プライオリティシーティング', (i: ShopInfo) => !!i.priority],
+  reserve: ['事前予約', (i: ShopInfo) => !!i.reserve],
+  standby: ['スタンバイパス', (i: ShopInfo, date: string) => needsStandby(i, date)],
 } satisfies Record<string, [string, (i: ShopInfo, date: string) => boolean]>
 type Condition = keyof typeof CONDITIONS
 const SORTS = {
@@ -232,7 +232,7 @@ export function DayPlan({ items, plans, onPlan, onClearPlan, onOpenPlan, pickOf,
           )}
           {inPark.length > 0 && here.length === 0 && (
             <div className="py-12 text-center text-sm text-sub">
-              <p>条件に合うものがありません。</p>
+              <p>{cond === 'standby' ? 'スタンバイパスの対象になっているお店は、この中にありません。' : '条件に合うものがありません。'}</p>
               <button type="button" onClick={clear} className="mt-2 min-h-11 text-buy underline underline-offset-4">
                 絞り込みをやめる
               </button>
@@ -360,11 +360,11 @@ function Shop({ name, sv, souvenirs, date, file, area }: { name: string; sv?: So
   const foods = row && souvenirs ? targetsOn(souvenirs, row, date) : []
   const tags: [text: string, strong: boolean][] = []
   if (info) {
-    if (info.reserve) tags.push(['予約が必要', true])
+    if (info.reserve) tags.push(['事前予約が必要', true])
     if (needsStandby(info, date)) tags.push(['スタンバイパス対象', true])
     if (info.mobile === 'only') tags.push(['モバイルオーダーのみ', true])
     if (info.mobile === 'yes') tags.push(['モバイルオーダー可', false])
-    if (info.priority) tags.push(['席の事前予約可', false])
+    if (info.priority) tags.push(['プライオリティシーティング可', false])
   }
   return (
     <div className="mt-2.5 text-sm">
