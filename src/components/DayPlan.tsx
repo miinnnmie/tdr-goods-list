@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AREAS, type AreaFile } from '../area'
 import { hoursOn, openClose, needsStandby, type HoursFile, type ShopInfo } from '../hours'
-import { OFFICIAL_ORIGIN, formatDateTime, imageSrc, monthDay, shownDecision, today, yen, type Goods, type Pick } from '../lib'
+import { OFFICIAL_ORIGIN, formatDateTime, imageSrc, monthDay, shownDecision, today, yen, type Goods, type Pick, type Plans } from '../lib'
 import { souvenirAt, souvenirOf, targetsOn, type Souvenir, type SouvenirFile } from '../souvenir'
 import { FilterSelect, type Option } from './FilterSelect'
 
@@ -9,8 +9,13 @@ type ParkKey = 'TDL' | 'TDS'
 const PARK_NAME: Record<ParkKey, string> = { TDL: 'ランド', TDS: 'シー' }
 
 interface Props {
-  /** 「食べる」「買う」にしたフード */
+  /** 「食べる」「買う」にしたフードと、この日のプランに入れたフード */
   items: Goods[]
+  plans: Plans
+  /** key は「日付/パーク」 */
+  onPlan: (key: string, ids: string[], on: boolean) => void
+  onClearPlan: (key: string, ids: string[]) => void
+  onOpenPlan: (date: string, park: ParkKey) => void
   pickOf: (id: string) => Pick
   hours: HoursFile | null | 'error'
   souvenirs: SouvenirFile | null
@@ -43,6 +48,14 @@ const SORTS = {
 }
 type Sort = keyof typeof SORTS
 
+/** 選んだ日のボタンが画面の端で切れていたら、横に動かして全体を見せる */
+const showChip = (el: HTMLElement | null) => {
+  const box = el?.parentElement
+  if (el && box) box.scrollLeft = el.offsetLeft - box.offsetLeft - (box.clientWidth - el.offsetWidth) / 2
+}
+
+const weekdayOf = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('ja-JP', { weekday: 'short' })
+
 /** その日に買えない理由。買えるなら空 */
 function offSale(g: Goods, date: string): string {
   if (g.releaseDate && g.releaseDate > date) return `${monthDay(g.releaseDate)}に発売`
@@ -51,7 +64,7 @@ function offSale(g: Goods, date: string): string {
 }
 
 /** 行く日を選んで、食べる・買うにしたフードのお店の営業時間などを見る画面 */
-export function DayPlan({ items, pickOf, hours, souvenirs, areas, date, park, onDate, onPark, onPickFood }: Props) {
+export function DayPlan({ items, plans, onPlan, onClearPlan, onOpenPlan, pickOf, hours, souvenirs, areas, date, park, onDate, onPark, onPickFood }: Props) {
   const [area, setArea] = useState('all')
   const [kind, setKind] = useState<'all' | Kind>('all')
   const [cond, setCond] = useState<'all' | Condition>('all')
@@ -115,27 +128,70 @@ export function DayPlan({ items, pickOf, hours, souvenirs, areas, date, park, on
     return (sort === 'openEarly' || sort === 'closeEarly' ? x - y : y - x) || byArea
   })
   const areaOptions = places.map((v): Option => [v, v.split('/')[1], inPark.filter((g) => shopsIn(g, park).some((s) => areas.shops[s]?.includes(v))).length]).filter(([v, , n]) => n || v === areaOn)
-  const ok = here.filter((x) => !x.off)
-  const ng = here.filter((x) => x.off)
+  const planKey = `${date}/${park}`
+  const inPlan = (g: Goods) => !!plans[planKey]?.[g.id]?.on
+  const plannedIds = inPark.filter(inPlan).map((g) => g.id)
+  // プランに入れたものは、買えなくなっても消さずに理由を出す
+  const planned = here.filter((x) => inPlan(x.g)).sort((a, b) => Number(!!a.off) - Number(!!b.off))
+  const ok = here.filter((x) => !inPlan(x.g) && !x.off)
+  const ng = here.filter((x) => !inPlan(x.g) && x.off)
+  /** 保存した日。これからの日を近い順に、過ぎた日はその後ろに新しい順に */
+  const now = today()
+  const saved = Object.entries(plans)
+    .filter(([, e]) => Object.values(e).some((x) => x.on))
+    .map(([key]) => ({ key, day: key.slice(0, 10), p: key.slice(11) as ParkKey }))
+    .sort((a, b) => Number(a.day < now) - Number(b.day < now) || (a.day < now ? b.key.localeCompare(a.key) : a.key.localeCompare(b.key)))
+  /** ほかの日のプランに入れてあれば、その日 */
+  const elsewhere = (id: string) => saved.filter((s) => s.key !== planKey && s.day >= now && plans[s.key][id]?.on).map((s) => `${monthDay(s.day)} ${PARK_NAME[s.p]}`)
   const otherCount = items.filter((g) => !isHere(g, park) && isHere(g, other)).length
-  const sum = ok.reduce((s, { g }) => s + g.price * pickOf(g.id).quantity, 0)
-  const weekday = new Date(`${date}T00:00:00`).toLocaleDateString('ja-JP', { weekday: 'short' })
+  const sum = planned.filter((x) => !x.off).reduce((s, { g }) => s + g.price * pickOf(g.id).quantity, 0)
 
   const list = (rows: typeof here) => (
     <ul className="lg:grid lg:grid-cols-2 lg:gap-x-10">
       {rows.map(({ g, sv, shops, off }) => (
-        <Row key={`${g.id}/${park}`} g={g} sv={sv} souvenirs={souvenirs} qty={pickOf(g.id).quantity} shops={shops} off={off} date={date} file={file} areas={areas} />
+        <Row key={`${g.id}/${park}`} g={g} sv={sv} souvenirs={souvenirs} qty={pickOf(g.id).quantity} shops={shops} off={off} date={date} file={file} areas={areas}>
+          {!inPlan(g) && elsewhere(g.id).length > 0 && <span className="text-xs text-sub">{elsewhere(g.id).join('・')}のプランにあります</span>}
+          {inPlan(g) ? (
+            <button type="button" onClick={() => onPlan(planKey, [g.id], false)} className="min-h-11 px-1 text-xs text-sub underline underline-offset-4">
+              プランから外す
+              <span className="sr-only">：{g.name}</span>
+            </button>
+          ) : (
+            !off && (
+              <button type="button" onClick={() => onPlan(planKey, [g.id], true)} className="min-h-11 rounded-xl bg-buy-soft px-4 text-sm font-bold text-buy">
+                ＋ この日に入れる
+                <span className="sr-only">：{g.name}</span>
+              </button>
+            )
+          )}
+        </Row>
       ))}
     </ul>
   )
 
   return (
     <main className="mx-auto max-w-6xl px-3 sm:px-4">
+      {saved.length > 0 && (
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="保存したプラン">
+          {saved.map(({ key, day, p }) => (
+            <button
+              key={key}
+              ref={key === planKey ? showChip : undefined}
+              type="button"
+              aria-pressed={key === planKey}
+              onClick={() => onOpenPlan(day, p)}
+              className={`min-h-11 shrink-0 rounded-xl px-3 text-sm ${key === planKey ? 'bg-buy font-bold text-white' : `bg-soft ${day < now ? 'text-sub' : ''}`}`}
+            >
+              {monthDay(day)}({weekdayOf(day)}) {PARK_NAME[p]}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b sm:justify-start sm:gap-4 border-line pb-3 pt-1">
         <label className="flex items-center gap-1 text-sm font-bold">
           <span className="sr-only">パークに行く日</span>
-          <input type="date" value={date} min={today()} max={lastDay || undefined} onChange={(e) => e.target.value && onDate(e.target.value)} className="min-h-11 rounded-xl bg-soft px-2 text-base font-normal" />
-          <span>({weekday})</span>
+          <input type="date" value={date} min={date < now ? undefined : now} max={lastDay || undefined} onChange={(e) => e.target.value && onDate(e.target.value)} className="min-h-11 rounded-xl bg-soft px-2 text-base font-normal" />
+          <span>({weekdayOf(date)})</span>
         </label>
         <div className="grid grid-cols-2 rounded-xl bg-soft p-1" role="group" aria-label="行くパーク">
           {(['TDL', 'TDS'] as const).map((p) => (
@@ -183,11 +239,14 @@ export function DayPlan({ items, pickOf, hours, souvenirs, areas, date, park, on
             </div>
           )}
           {inPark.length === 0 && <p className="py-12 text-center text-sm text-sub">{PARK_NAME[park]}で買えるものは、まだ選んでいません。</p>}
-          {ok.length > 0 && (
-            <>
-              <p className="flex items-baseline justify-between text-xs text-sub">
+          {here.length > 0 && (
+            <section aria-labelledby="plan-h">
+              <div className="flex items-baseline justify-between text-xs text-sub">
                 <span>
-                  {ok.length}件
+                  <h2 id="plan-h" className="inline text-sm font-bold text-ink">
+                    {monthDay(date)}のプラン
+                  </h2>
+                  <span className="ml-2">{planned.length}件</span>
                   {filtered && (
                     <button type="button" onClick={clear} className="ml-3 min-h-9 underline underline-offset-4">
                       絞り込みをやめる
@@ -197,9 +256,26 @@ export function DayPlan({ items, pickOf, hours, souvenirs, areas, date, park, on
                 <span>
                   合計 <b className="ml-1 text-base tabular-nums text-ink">{yen(sum)}</b>
                 </span>
-              </p>
+              </div>
+              {planned.length > 0 ? (
+                list(planned)
+              ) : (
+                <p className="mt-2 rounded-xl bg-soft p-3 text-sm">{plannedIds.length ? '条件に合うものは、プランに入っていません。' : '下の「＋ この日に入れる」を押すと、この日のプランとして保存されます。'}</p>
+              )}
+              {plannedIds.length > 0 && !filtered && (
+                <button type="button" onClick={() => onClearPlan(planKey, plannedIds)} className="min-h-11 text-xs text-sub underline underline-offset-4">
+                  この日のプランを消す
+                </button>
+              )}
+            </section>
+          )}
+          {ok.length > 0 && (
+            <section aria-labelledby="ok-h" className="mt-6">
+              <h2 id="ok-h" className="text-sm font-bold">
+                まだ入れていないもの<span className="ml-2 text-xs font-normal text-sub">{ok.length}件</span>
+              </h2>
               {list(ok)}
-            </>
+            </section>
           )}
           {ng.length > 0 && (
             <section aria-labelledby="ng-h" className="mt-6">
@@ -226,7 +302,7 @@ export function DayPlan({ items, pickOf, hours, souvenirs, areas, date, park, on
   )
 }
 
-function Row({ g, sv, souvenirs, qty, shops, off, date, file, areas }: { g: Goods; sv?: Souvenir; souvenirs: SouvenirFile | null; qty: number; shops: string[]; off: string; date: string; file: HoursFile | null; areas: AreaFile }) {
+function Row({ children, g, sv, souvenirs, qty, shops, off, date, file, areas }: { children: ReactNode; g: Goods; sv?: Souvenir; souvenirs: SouvenirFile | null; qty: number; shops: string[]; off: string; date: string; file: HoursFile | null; areas: AreaFile }) {
   const [all, setAll] = useState(false)
   const [imgError, setImgError] = useState(false)
   const src = imageSrc(g.imageUrl)
@@ -264,11 +340,14 @@ function Row({ g, sv, souvenirs, qty, shops, off, date, file, areas }: { g: Good
       {shown.map((s) => (
         <Shop key={s} name={s} sv={sv} souvenirs={souvenirs} date={date} file={file} area={areas.shops[s]?.map((a) => a.split('/')[1]).join('・') ?? ''} />
       ))}
-      {shops.length > 2 && (
-        <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className="mt-1 min-h-11 text-xs text-sub underline underline-offset-4">
-          {all ? '閉じる' : `ほか${shops.length - 1}店を見る`}
-        </button>
-      )}
+      <div className="mt-1.5 flex flex-wrap items-center justify-end gap-x-3">
+        {shops.length > 2 && (
+          <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)} className="mr-auto min-h-11 text-xs text-sub underline underline-offset-4">
+            {all ? '閉じる' : `ほか${shops.length - 1}店を見る`}
+          </button>
+        )}
+        {children}
+      </div>
     </li>
   )
 }

@@ -291,8 +291,12 @@ export default function App() {
     })
   }, [inKind, filters, pickOf, areaFile])
 
-  /** 「当日プラン」に並べるもの：「食べる」「買う」にしたフード（検討は入れない） */
-  const dayItems = useMemo(() => all.filter((g) => g.kind === 'food' && pickOf(g.id).decision === 'buy'), [all, pickOf])
+  const visitDate = filters.visitDate || today()
+  /** 「当日プラン」に並べるもの：「食べる」「買う」にしたフード（検討は入れない）と、その日のプランに入れたもの */
+  const dayItems = useMemo(() => {
+    const plan = user.plans[`${visitDate}/${filters.visitPark}`]
+    return all.filter((g) => g.kind === 'food' && (pickOf(g.id).decision === 'buy' || plan?.[g.id]?.on))
+  }, [all, pickOf, user.plans, visitDate, filters.visitPark])
 
   const visibleSum = visible.reduce((s, g) => s + g.price * pickOf(g.id).quantity, 0)
 
@@ -308,6 +312,11 @@ export default function App() {
       return { ...u, picks: { ...u.picks, [id]: { ...cur, quantity: Math.max(1, cur.quantity + delta), t: Date.now() } } }
     })
   }, [])
+  /** 当日プランに入れる・外す */
+  const setPlan = (key: string, ids: string[], on: boolean) => {
+    const t = Date.now()
+    setUser((u) => ({ ...u, plans: { ...u.plans, [key]: { ...u.plans[key], ...Object.fromEntries(ids.map((id) => [id, { on, t }])) } } }))
+  }
   const onEdit = useCallback((item: Goods) => setEditing({ open: true, item }), [])
 
   /** 「元に戻す」：以前の状態に、ほかの端末より新しい時刻を付けて戻す */
@@ -488,7 +497,14 @@ export default function App() {
           hours={hours}
           souvenirs={souvenirs}
           areas={areaFile}
-          date={filters.visitDate || today()}
+          plans={user.plans}
+          onPlan={setPlan}
+          onClearPlan={(key, ids) => {
+            setPlan(key, ids, false)
+            showToast({ text: 'プランを消しました', undo: () => setPlan(key, ids, true) })
+          }}
+          onOpenPlan={(d, p) => setFilters((f) => ({ ...f, visitDate: d, visitPark: p }))}
+          date={visitDate}
           park={filters.visitPark}
           onDate={(d) => setF('visitDate', d)}
           onPark={(p) => setF('visitPark', p)}

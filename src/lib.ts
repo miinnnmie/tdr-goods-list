@@ -54,11 +54,20 @@ export interface Pick {
   t?: number
 }
 
+/** 当日プランに入れたかどうか。外したことも同期できるよう、外しても on: false で残す */
+export interface PlanEntry {
+  on: boolean
+  t: number
+}
+/** 「日付/パーク」（2027-01-12/TDL） → 商品ID → 入れたかどうか */
+export type Plans = Record<string, Record<string, PlanEntry>>
+
 /** localStorage に保存するユーザーデータ（JSONバックアップ・端末間同期もこの形） */
 export interface UserData {
   app: 'tdr-goods-list'
   version: 1
   picks: Record<string, Pick>
+  plans: Plans
   imported: Goods[]
   manual: Goods[]
   /** 削除した商品ID → 削除した時刻。同期で別端末から復活しないようにする */
@@ -166,12 +175,12 @@ export function normalizeGoods(o: Partial<Goods> & Record<string, unknown>, sour
 const stamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0)
 
 export function emptyUserData(): UserData {
-  return { app: 'tdr-goods-list', version: 1, picks: {}, imported: [], manual: [], deleted: {} }
+  return { app: 'tdr-goods-list', version: 1, picks: {}, plans: {}, imported: [], manual: [], deleted: {} }
 }
 
 /**
  * 2つのユーザーデータを合わせる（端末間同期用）。
- * 振り分け・個数は商品ごとに、商品は ID ごとに、変更時刻 t が新しい方を残す。
+ * 振り分け・個数は商品ごとに、当日プランは日付と商品ごとに、商品は ID ごとに、変更時刻 t が新しい方を残す。
  * 削除した商品は、削除時刻より後に変更されていなければ消えたままにする。
  */
 export function mergeUserData(a: UserData, b: UserData): UserData {
@@ -184,6 +193,12 @@ export function mergeUserData(a: UserData, b: UserData): UserData {
     if (!cur || (p.t ?? 0) > (cur.t ?? 0)) picks[id] = p
   }
 
+  const plans: Plans = { ...a.plans }
+  for (const [key, entries] of Object.entries(b.plans)) {
+    const cur = (plans[key] = { ...plans[key] })
+    for (const [id, e] of Object.entries(entries)) if (!cur[id] || e.t > cur[id].t) cur[id] = e
+  }
+
   const list = (x: Goods[], y: Goods[]) => {
     const m = new Map(x.map((g) => [g.id, g]))
     for (const g of y) {
@@ -194,7 +209,7 @@ export function mergeUserData(a: UserData, b: UserData): UserData {
   }
 
   const importedAt = [a.importedAt, b.importedAt].filter(Boolean).sort().pop()
-  return { app: 'tdr-goods-list', version: 1, picks, imported: list(a.imported, b.imported), manual: list(a.manual, b.manual), deleted, importedAt }
+  return { app: 'tdr-goods-list', version: 1, picks, plans, imported: list(a.imported, b.imported), manual: list(a.manual, b.manual), deleted, importedAt }
 }
 
 /**
@@ -212,9 +227,15 @@ export function replaceStamped(next: UserData, current: UserData): UserData {
   for (const id of new Set([...Object.keys(current.picks), ...Object.keys(next.picks)])) {
     picks[id] = { ...(next.picks[id] ?? { quantity: 1 }), t: now }
   }
+  const plans: Plans = {}
+  for (const key of new Set([...Object.keys(current.plans), ...Object.keys(next.plans)])) {
+    plans[key] = {}
+    for (const id of new Set([...Object.keys(current.plans[key] ?? {}), ...Object.keys(next.plans[key] ?? {})])) plans[key][id] = { on: !!next.plans[key]?.[id]?.on, t: now }
+  }
   return {
     ...next,
     picks,
+    plans,
     imported: next.imported.map((g) => ({ ...g, t: now + 1 })),
     manual: next.manual.map((g) => ({ ...g, t: now + 1 })),
     deleted,
@@ -230,6 +251,13 @@ export function parseUserData(raw: unknown): UserData {
       const q = Math.max(1, Math.floor(Number((p as Pick)?.quantity) || 1))
       const dec = (p as Pick)?.decision
       d.picks[id] = { quantity: q, decision: dec === 'buy' || dec === 'maybe' ? dec : undefined, t: stamp((p as Pick)?.t) }
+    }
+  }
+  if (r.plans && typeof r.plans === 'object') {
+    for (const [key, entries] of Object.entries(r.plans)) {
+      if (!/^\d{4}-\d{2}-\d{2}\/(TDL|TDS)$/.test(key) || !entries || typeof entries !== 'object') continue
+      d.plans[key] = {}
+      for (const [id, e] of Object.entries(entries)) d.plans[key][id] = { on: e?.on === true, t: stamp(e?.t) }
     }
   }
   if (r.deleted && typeof r.deleted === 'object') {

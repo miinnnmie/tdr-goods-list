@@ -222,7 +222,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           <section className="grid gap-2">
             <h3 className="font-bold">書き出し（スマホ⇔PCの引き継ぎ用）</h3>
             <p className="text-sm text-sub">
-              振り分け・個数・取り込んだ商品・手動追加した商品をまとめて書き出します（{Object.keys(user.picks).length}件の振り分け、取り込み{user.imported.length}件、手動{user.manual.length}件）。
+              振り分け・個数・当日プラン・取り込んだ商品・手動追加した商品をまとめて書き出します（{Object.keys(user.picks).length}件の振り分け、取り込み{user.imported.length}件、手動{user.manual.length}件）。
             </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btn.primary} onClick={() => copy(backupJson, 'バックアップをコピーしました。')}>
