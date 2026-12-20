@@ -1,5 +1,5 @@
 #!/bin/sh
-# 週1回の自動更新：public/data の3つだけを Commit して、このプロジェクトの main に Push する。
+# 週1回の自動更新：public/data の5つだけを Commit して、このプロジェクトの main に Push する。
 #
 #   sh scripts/update/publish.sh --check                  始める前の確認だけ（何も変えない）
 #   sh scripts/update/publish.sh "Co-Authored-By: …"      確認して、Commit と Push
@@ -22,14 +22,14 @@ stop() {
 [ -f "$KEY" ] || stop "専用の鍵がない"
 [ "$(git branch --show-current)" = main ] || stop "main 以外のブランチが開いている"
 changes=$(git status --porcelain --untracked-files=all) || stop "変更の一覧を読めない"
-other=$(printf '%s\n' "$changes" | grep -v -E '^( M|M |MM) public/data/(goods|food|areas)\.json$' | grep -v '^$')
+other=$(printf '%s\n' "$changes" | grep -v -E '^( M|M |MM) public/data/(goods|food|areas|hours|souvenirs)\.json$' | grep -v '^$')
 [ -z "$other" ] || stop "商品データ以外の変更が残っている
 $other"
 
 git fetch --quiet "$REPO" main:refs/remotes/origin/main || stop "GitHub につながらない（鍵が無効になった可能性）"
 git merge-base --is-ancestor origin/main HEAD || stop "GitHub のほうが新しい。先に GitHub Desktop で Pull origin が必要"
 # 前の回に Push だけ失敗した Commit は続けて送ってよい。ほかのファイルを含むものは送らない
-unpushed=$(git log --format= --name-only origin/main..HEAD | grep -v -E '^public/data/(goods|food|areas)\.json$' | grep -v '^$')
+unpushed=$(git log --format= --name-only origin/main..HEAD | grep -v -E '^public/data/(goods|food|areas|hours|souvenirs)\.json$' | grep -v '^$')
 [ -z "$unpushed" ] || stop "商品データ以外の、まだ Push していない Commit がある
 $unpushed"
 
@@ -40,7 +40,7 @@ fi
 case "${1:-}" in "Co-Authored-By: "*) ;; *) stop "Co-Authored-By の行を渡してください" ;; esac
 
 if [ -n "$changes" ]; then
-  git commit --quiet -m "商品データを更新（$(date +%Y/%m/%d)）" -m "$1" -- public/data/goods.json public/data/food.json public/data/areas.json || stop "Commit できない"
+  git commit --quiet -m "商品データを更新（$(date +%Y/%m/%d)）" -m "$1" -- public/data/goods.json public/data/food.json public/data/areas.json public/data/hours.json public/data/souvenirs.json || stop "Commit できない"
 fi
 git push --quiet "$REPO" main:main || stop "Push できない（Commit は残っている）"
 git fetch --quiet "$REPO" main:refs/remotes/origin/main

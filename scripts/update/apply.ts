@@ -13,6 +13,8 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { AREAS } from '../../src/area.ts'
+import type { HoursFile } from '../../src/hours.ts'
+import type { SouvenirFile } from '../../src/souvenir.ts'
 
 type Kind = 'goods' | 'food'
 type Item = Record<string, unknown> & { id: string; name: string; price: number; releaseDate: string; removedAt?: string }
@@ -25,6 +27,8 @@ interface Diff {
   removed: Record<Kind, string[]>
   goodsShops: Record<string, string[]>
   shops: Record<string, string[]>
+  hours?: HoursFile & { standbyOthers?: string[]; standbyRead?: boolean }
+  souvenirs?: SouvenirFile
 }
 
 const [sha = '', flag] = process.argv.slice(2)
@@ -79,7 +83,9 @@ function checkItem(g: Item) {
   if (!DATE.test(String(g.releaseDate)) || !DATE.test(String(g.endDate ?? ''))) problems.push(`日付がおかしい：${g.id} ${g.name}`)
 }
 
-for (const kind of ['goods', 'food'] as const) {
+// 営業時間やスーベニアだけのデータ（add がない）のときは、商品には触らない
+const partOnly = !diff.add
+for (const kind of partOnly ? [] : (['goods', 'food'] as const)) {
   const data = load(kind) as { updatedAt: string; items: Item[] }
   const alive = data.items.filter((g) => !g.removedAt).length
   const map = new Map(data.items.map((g) => [g.id, g]))
@@ -131,12 +137,83 @@ for (const kind of ['goods', 'food'] as const) {
   console.log(`${kind}：新商品 ${add.length}、変更 ${change.length}（うち値段 ${priced}）、掲載終了 ${removed.length}、全部で ${map.size}件`)
 }
 
-for (const [name, list] of Object.entries(diff.shops)) {
+for (const [name, list] of Object.entries(diff.shops ?? {})) {
   const ok = list.filter((p) => places.has(p))
   if (ok.length < list.length) console.log(`注意：知らないエリア ${name} ${list.filter((p) => !places.has(p)).join('、')}`)
   if (ok.length) areas.shops[name] = ok
 }
 Object.assign(areas.goods, diff.goodsShops)
+
+/** 営業時間（hours.json）。おかしければ前のデータを残し、商品の更新は続ける */
+function checkHours(h: NonNullable<Diff['hours']>): string {
+  const n = Object.keys(h.shops).length
+  let before = 0
+  try {
+    before = Object.keys((load('hours') as HoursFile).shops).length
+  } catch {
+    /* 初めてのとき */
+  }
+  if (h.dates.length < 7 || h.dates.some((d, i) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || (i > 0 && Date.parse(d) - Date.parse(h.dates[i - 1]) !== 86400000))) return `日付の並びがおかしい（${h.dates.length}日分）`
+  if (h.dates[0] > today || h.dates[h.dates.length - 1] < today) return '今日の日付が入っていない'
+  if (n < 60 || n < before * 0.7) return `お店が ${before}店から ${n}店に減っている`
+  if (h.times[0] !== '' || h.times.slice(1).some((t) => !/^\d{1,2}:\d\d–\d{1,2}:\d\d( \/ \d{1,2}:\d\d–\d{1,2}:\d\d)*$/.test(t))) return '時間の形がおかしい'
+  for (const [name, s] of Object.entries(h.shops)) {
+    if (!name || !/^\/td[ls]\/restaurant\/detail\/\d+\/$/.test(s.url)) return `お店のページがおかしい：${name} ${s.url}`
+    if (s.hours.length !== h.dates.length || s.hours.some((i) => !Number.isInteger(i) || i < -1 || i >= h.times.length)) return `時間の数が合わない：${name}`
+  }
+  const all = Object.values(h.shops).flatMap((s) => s.hours)
+  if (all.filter((i) => i > 0).length < all.length * 0.5) return '半分以上が「営業予定なし」になっている'
+  return ''
+}
+let hours: HoursFile | undefined
+if (diff.hours) {
+  const bad = checkHours(diff.hours)
+  if (bad && partOnly) problems.push(`営業時間：${bad}`)
+  else if (bad) console.log(`注意：営業時間は反映しません（前のまま）。${bad}`)
+  else {
+    const { standbyOthers, standbyRead, ...rest } = diff.hours
+    hours = rest
+    console.log(`営業時間：${Object.keys(rest.shops).length}店、${rest.dates[0]} から ${rest.dates[rest.dates.length - 1]} まで`)
+    if (!standbyRead) console.log('注意：スタンバイパスのページを読み取れませんでした')
+    if (standbyOthers?.length) console.log(`注意：一覧にないスタンバイパス対象のお店 ${standbyOthers.join('、')}`)
+    const items = (result.food ?? load('food')).items as Item[]
+    const missing = [...new Set(items.filter((g) => !g.removedAt).flatMap((g) => g.shops as string[]))].filter((s) => !rest.shops[s])
+    if (missing.length) console.log(`注意：営業時間の見つからないお店 ${missing.join('、')}`)
+  }
+} else if (!partOnly) console.log('注意：営業時間のデータがありません（前のまま）')
+
+/** スーベニアの対象フード（souvenirs.json）。おかしければ前のデータを残す */
+function checkSouvenirs(v: SouvenirFile): string {
+  const n = Object.keys(v.items).length
+  let before = 0
+  try {
+    before = Object.keys((load('souvenirs') as SouvenirFile).items).length
+  } catch {
+    /* 初めてのとき */
+  }
+  if (!n || n < before * 0.4) return `スーベニアが ${before}件から ${n}件に減っている`
+  const rows = Object.entries(v.items).flatMap(([id, x]) => x.shops.map((r) => ({ id, ...r })))
+  for (const r of rows) if (!/^food_\d+$/.test(r.id) || !r.shop || !DATE.test(r.from) || !DATE.test(r.to)) return `お店や期間がおかしい：${r.id} ${r.shop}`
+  for (const [id, f] of Object.entries(v.foods)) if (!/^\d+$/.test(id) || !f.name || !IMG.test(f.image) || !DATE.test(f.from) || !DATE.test(f.to)) return `フードの写真や期間がおかしい：${id} ${f.name}`
+  const menus = rows.flatMap((r) => r.menus)
+  // 名前の似た別の料理（ナッツ入りなど）の写真を付けてしまわないよう、最後にもう一度見る
+  const risky = menus.find((m) => /アレルゲン/.test(m.name) && m.foods.length)
+  if (risky) return `低アレルゲンのメニューに写真が付いている：${risky.name}`
+  if (menus.some((m) => m.foods.some((id) => !v.foods[id]))) return '写真の番号が合わない'
+  if (!menus.length || menus.filter((m) => m.foods.length).length < menus.length * 0.6) return '対象フードの写真がほとんど見つからない'
+  return ''
+}
+let souvenirs: SouvenirFile | undefined
+if (diff.souvenirs) {
+  const bad = checkSouvenirs(diff.souvenirs)
+  if (bad && partOnly) problems.push(`スーベニア：${bad}`)
+  else if (bad) console.log(`注意：スーベニアの対象フードは反映しません（前のまま）。${bad}`)
+  else {
+    souvenirs = diff.souvenirs
+    const none = [...new Set(Object.values(souvenirs.items).flatMap((x) => x.shops.flatMap((r) => r.menus.filter((m) => !m.foods.length).map((m) => m.name))))]
+    console.log(`スーベニアの対象フード：${Object.keys(souvenirs.items).length}件${none.length ? `（写真なし：${none.join('、')}）` : ''}`)
+  }
+} else if (!partOnly) console.log('注意：スーベニアの対象フードのデータがありません（前のまま）')
 
 if (problems.length) fail(`おかしなところが ${problems.length}件あります\n- ${problems.slice(0, 20).join('\n- ')}`)
 for (const l of lines.slice(0, 60)) console.log(l)
@@ -144,8 +221,12 @@ if (lines.length > 60) console.log(`ほか ${lines.length - 60}件`)
 
 if (flag === '--check') console.log('確認だけで終わりました（書き込んでいません）')
 else {
-  writeFileSync(file('goods'), JSON.stringify(result.goods, null, 1) + '\n')
-  writeFileSync(file('food'), JSON.stringify(result.food, null, 2) + '\n')
-  writeFileSync(file('areas'), JSON.stringify(areas) + '\n')
+  if (hours) writeFileSync(file('hours'), JSON.stringify(hours) + '\n')
+  if (souvenirs) writeFileSync(file('souvenirs'), JSON.stringify(souvenirs) + '\n')
+  if (!partOnly) {
+    writeFileSync(file('goods'), JSON.stringify(result.goods, null, 1) + '\n')
+    writeFileSync(file('food'), JSON.stringify(result.food, null, 2) + '\n')
+    writeFileSync(file('areas'), JSON.stringify(areas) + '\n')
+  }
   console.log('public/data に反映しました')
 }

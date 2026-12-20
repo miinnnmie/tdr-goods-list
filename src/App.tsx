@@ -3,10 +3,14 @@ import { AREAS, areasOf, isPlace, matchPlace, type AreaFile } from './area'
 import { CATEGORIES, FOOD_CATEGORIES, categoryOf } from './category'
 import { CategoryMenu } from './components/CategoryMenu'
 import { DataDialog, type DataTab } from './components/DataDialog'
+import { DayPlan } from './components/DayPlan'
+import { FilterSelect, type Option } from './components/FilterSelect'
 import { GoodsCard } from './components/GoodsCard'
 import { ItemDialog } from './components/ItemDialog'
 import { btn } from './components/Modal'
 import { Summary, TotalBar, type Totals } from './components/Summary'
+import type { HoursFile } from './hours'
+import type { SouvenirFile } from './souvenir'
 import {
   emptyUserData,
   formatDateTime,
@@ -60,6 +64,8 @@ export default function App() {
   const [food, setFood] = useState<Goods[]>([])
   const [foodUpdatedAt, setFoodUpdatedAt] = useState<string | null>(null)
   const [areaFile, setAreaFile] = useState<AreaFile>({ shops: {}, goods: {} })
+  const [hours, setHours] = useState<HoursFile | null | 'error'>(null)
+  const [souvenirs, setSouvenirs] = useState<SouvenirFile | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [user, setUser] = useState<UserData>(() => loadUserData())
   const [filters, setFilters] = useState<Filters>(() => {
@@ -102,6 +108,16 @@ export default function App() {
       .then((d: AreaFile) => setAreaFile({ shops: d.shops ?? {}, goods: d.goods ?? {} }))
       .catch(() => {
         /* 読めなくても、エリア以外の絞り込みは使える */
+      })
+    fetch(`${import.meta.env.BASE_URL}data/hours.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: HoursFile) => setHours(d))
+      .catch(() => setHours('error'))
+    fetch(`${import.meta.env.BASE_URL}data/souvenirs.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: SouvenirFile) => setSouvenirs(d))
+      .catch(() => {
+        /* 読めなくても、対象フードが出ないだけ */
       })
   }, [])
 
@@ -275,6 +291,9 @@ export default function App() {
     })
   }, [inKind, filters, pickOf, areaFile])
 
+  /** 「当日プラン」に並べるもの：「食べる」「買う」にしたフード（検討は入れない） */
+  const dayItems = useMemo(() => all.filter((g) => g.kind === 'food' && pickOf(g.id).decision === 'buy'), [all, pickOf])
+
   const visibleSum = visible.reduce((s, g) => s + g.price * pickOf(g.id).quantity, 0)
 
   const onDecision = useCallback((id: string, d: Decision) => {
@@ -364,18 +383,29 @@ export default function App() {
     sync.status === 'syncing' ? '同期中…' : sync.status === 'ok' ? `同期済み ${formatDateTime(sync.at).slice(-5)}` : sync.status === 'error' ? '同期エラー' : ''
   const showAnnouncements = announcements.length > 0 && filters.sale !== 'onsale' && filters.decision === 'all' && !filters.q && filters.kind !== 'food'
 
+  const page = filters.day ? 'day' : filters.kind
+  const openPage = (k: 'goods' | 'food' | 'day') => {
+    window.scrollTo(0, 0)
+    const kind = k === 'day' ? 'food' : k
+    setFilters((f) => ({
+      ...f,
+      day: k === 'day',
+      ...(f.kind === kind ? {} : { kind, category: 'all' as const, decision: f.decision === 'eat' || f.decision === 'buy' ? (kind === 'food' ? ('eat' as const) : ('buy' as const)) : f.decision }),
+    }))
+  }
   const kindSwitch = (
-    <div className="grid grid-cols-2 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="グッズとフードの切り替え">
-      {([['goods', 'グッズ'], ['food', 'フード']] as const).map(([k, label]) => (
+    <div className="grid grid-cols-3 rounded-xl bg-soft p-1 sm:max-w-sm" role="group" aria-label="画面の切り替え">
+      {([['goods', 'グッズ'], ['food', 'フード'], ['day', '当日プラン']] as const).map(([k, label]) => (
         <button
           key={k}
           type="button"
-          aria-pressed={filters.kind === k}
+          aria-pressed={page === k}
           onClick={() => {
-            window.scrollTo(0, 0)
-            setFilters((f) => (f.kind === k ? f : { ...f, kind: k, category: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (k === 'food' ? 'eat' : 'buy') : f.decision }))
+            openPage(k)
+            // 「当日プラン」には種類の絞り込みがないので、メニューを閉じてすぐ見せる
+            if (k === 'day') setCatOpen(false)
           }}
-          className={`min-h-10 rounded-lg text-sm ${filters.kind === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
+          className={`min-h-10 rounded-lg text-sm ${page === k ? 'bg-white font-bold text-buy shadow-sm' : ''}`}
         >
           {label}
         </button>
@@ -425,26 +455,46 @@ export default function App() {
               <path d="M1 1h20M1 8h20M1 15h20" />
             </svg>
           </button>
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">キーワード検索</span>
-            <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
-          </label>
-          <FilterSelect
-            id="park"
-            label="エリア"
-            value={filters.park}
-            onChange={(v) => setF('park', v)}
-            options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]}
-            groups={([['TDL', 'ランドのエリア'], ['TDS', 'シーのエリア']] as const).map(([p, label]) => ({
-              label,
-              options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
-            }))}
-          />
+          {filters.day ? (
+            <h2 className="flex min-h-11 items-center text-base font-bold">当日プラン</h2>
+          ) : (
+            <>
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">キーワード検索</span>
+                <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
+              </label>
+              <FilterSelect
+                id="park"
+                label="エリア"
+                value={filters.park}
+                onChange={(v) => setF('park', v)}
+                options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]}
+                groups={([['TDL', 'ランドのエリア'], ['TDS', 'シーのエリア']] as const).map(([p, label]) => ({
+                  label,
+                  options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
+                }))}
+              />
+            </>
+          )}
         </header>
 
-        <Summary totals={totals} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />
+        {!filters.day && <Summary totals={totals} food={filters.kind === 'food'} active={filters.decision} onPick={(d) => setF('decision', filters.decision === d ? 'all' : d)} />}
       </div>
 
+      {filters.day ? (
+        <DayPlan
+          items={dayItems}
+          pickOf={pickOf}
+          hours={hours}
+          souvenirs={souvenirs}
+          areas={areaFile}
+          date={filters.visitDate || today()}
+          park={filters.visitPark}
+          onDate={(d) => setF('visitDate', d)}
+          onPark={(p) => setF('visitPark', p)}
+          onPickFood={() => openPage('food')}
+        />
+      ) : (
       <main className="mx-auto max-w-6xl px-3 sm:px-4">
         <div className="flex min-h-11 items-center pt-1">
           <h2 className="text-base font-bold">
@@ -454,6 +504,11 @@ export default function App() {
           {filters.category !== 'all' && (
             <button type="button" onClick={() => setF('category', 'all')} className="ml-1 min-h-11 px-2 text-sm text-sub underline">
               すべてに戻す
+            </button>
+          )}
+          {filters.kind === 'food' && (
+            <button type="button" onClick={() => openPage('day')} className="ml-auto min-h-11 text-sm font-bold text-buy underline underline-offset-4">
+              当日プラン
             </button>
           )}
         </div>
@@ -528,8 +583,9 @@ export default function App() {
           価格は税込です。商品情報・画像の出典：東京ディズニーリゾート公式サイト。価格・発売日は変更されることがあります。最新情報は公式サイト・アプリでご確認ください。本アプリは個人用の非公式ツールです。
         </p>
       </main>
+      )}
 
-      <TotalBar totals={totals} grandSum={grandSum} />
+      {!filters.day && <TotalBar totals={totals} grandSum={grandSum} />}
 
       {toast && (
         <div role="status" className="fixed bottom-[calc(60px+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-sm text-white shadow-xl">
@@ -554,7 +610,7 @@ export default function App() {
         onClose={() => setCatOpen(false)}
         top={kindSwitch}
         bottom={settings}
-        options={categories}
+        options={filters.day ? [] : categories}
         value={filters.category}
         onPick={(k) => {
           setF('category', k)
@@ -576,34 +632,5 @@ export default function App() {
         syncProps={{ sync, connected: !!syncCfg, onConnect: connectSync, onDisconnect: disconnectSync, onSyncNow: () => runSync(syncCfg) }}
       />
     </div>
-  )
-}
-
-type Option = [value: string, text: string, count?: number]
-/** 見た目は小さな文字、実体は標準の選択欄（iPhone で画面が拡大しないよう、選択欄自体は16px） */
-function FilterSelect({ id, label, value, onChange, options, groups = [] }: { id: string; label: string; value: string; onChange: (v: string) => void; options: Option[]; groups?: { label: string; options: Option[] }[] }) {
-  const item = ([v, t, n]: Option) => (
-    <option key={v} value={v}>
-      {t}
-      {n !== undefined && `（${n}）`}
-    </option>
-  )
-  const current = [...options, ...groups.flatMap((g) => g.options)].find(([v]) => v === value)?.[1]
-  const on = value !== options[0][0]
-  return (
-    <span className="relative flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-maybe">
-      <span className={`max-w-28 truncate sm:max-w-none ${on ? 'font-bold text-buy' : ''}`}>{on || id === 'sort' ? current : label}</span>
-      <svg viewBox="0 0 10 6" className="w-2" fill="currentColor" aria-hidden="true">
-        <path d="M0 0h10L5 6z" />
-      </svg>
-      <select id={id} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 w-full cursor-pointer text-base opacity-0">
-        {options.map(item)}
-        {groups.map((g) => (
-          <optgroup key={g.label} label={g.label}>
-            {g.options.map(item)}
-          </optgroup>
-        ))}
-      </select>
-    </span>
   )
 }

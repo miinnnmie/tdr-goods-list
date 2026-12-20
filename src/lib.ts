@@ -270,8 +270,13 @@ export interface Filters {
   sort: 'new' | 'priceDesc' | 'priceAsc'
   /** スマホで横に並べる数（パソコンは画面の幅で決まる） */
   cols: 2 | 3 | 4
+  /** 「当日プラン」の画面を開いているか（中身はフード） */
+  day: boolean
+  /** 行く日（YYYY-MM-DD）。空なら今日 */
+  visitDate: string
+  visitPark: 'TDL' | 'TDS'
 }
-export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new', cols: 3 }
+export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new', cols: 3, day: false, visitDate: '', visitPark: 'TDL' }
 
 /** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
 export function matchPark(p: Park, f: string) {
@@ -283,7 +288,8 @@ export function loadFilters(): Filters {
   try {
     const f: Filters = { ...defaultFilters, ...JSON.parse(localStorage.getItem(FILTER_KEY) || '{}') }
     // 以前あった「両方」を選んだまま保存されていたら、グッズに戻す
-    return f.kind === 'food' ? f : { ...f, kind: 'goods' }
+    if (f.visitDate && f.visitDate < today()) f.visitDate = ''
+    return f.kind === 'food' ? f : { ...f, kind: 'goods', day: false }
   } catch {
     return defaultFilters
   }

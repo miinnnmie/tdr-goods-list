@@ -40,7 +40,153 @@
     food: ['name', 'option', 'price', 'imageUrl', 'releaseDate', 'endDate', 'shops', 'park', 'series'],
   }
 
+  /**
+   * レストラン一覧とスタンバイパスのページ → 日付ごとの営業時間など（src/hours.ts の HoursFile と同じ形）。
+   * 一覧には、来月末までの日付ごとの時間が最初から入っているので、読むのは3ページだけ
+   */
+  const readHours = async () => {
+    const H = { updatedAt: new Date().toISOString(), dates: [], times: [''], shops: {}, standbyOthers: [] }
+    for (const park of ['TDL', 'TDS']) {
+      const doc = await page(`/${park.toLowerCase()}/restaurant/list/`)
+      const list = [...(doc?.querySelectorAll('li[data-tags]') ?? [])]
+      if (!list.length) stop(`${park} のレストラン一覧を読めない（公式サイトの作りが変わった可能性）`)
+      for (const li of list) {
+        // 見出しには「NEW」の札が入ることがあるので、最初の文字だけを使う
+        const name = clean(li.querySelector('h3')?.firstChild?.textContent)
+        const days = new Map()
+        for (const d of li.querySelectorAll('[class*="date-"]')) {
+          const m = d.className.match(/date-(\d{4})(\d\d)(\d\d)/)
+          if (!m) continue
+          const t = [...d.textContent.matchAll(/(\d{1,2}:\d\d)\s*[-–～〜]\s*(\d{1,2}:\d\d)/g)].map((x) => `${x[1]}–${x[2]}`)
+          days.set(`${m[1]}-${m[2]}-${m[3]}`, t.join(' / '))
+        }
+        if (!H.dates.length) H.dates = [...days.keys()].sort()
+        const tags = [...li.querySelectorAll('.tagArea > *, [class*="iconTag"]')].map((x) => clean(x.textContent)).join(' ')
+        const notes = [...li.querySelectorAll('p.text:not([class*="PopCorn"])')].map((x) => clean(x.textContent))
+        const s = { park, url: li.querySelector('a')?.getAttribute('href') ?? '' }
+        s.hours = H.dates.map((d) => {
+          // 一覧に載っていない日は -1（お休みの 0 と分ける）
+          if (!days.has(d)) return -1
+          const t = days.get(d)
+          if (!H.times.includes(t)) H.times.push(t)
+          return H.times.indexOf(t)
+        })
+        if (/モバイルオーダー/.test(tags)) s.mobile = notes.some((t) => /モバイルオーダーでのみ/.test(t)) ? 'only' : 'yes'
+        if (/プライオリティ・シーティング/.test(tags)) s.priority = true
+        if (/予約が必須/.test(tags)) s.reserve = true
+        H.shops[name] = s
+      }
+    }
+    const doc = await page('/tdr/guide/app_service/standbypass.html')
+    const cards = [...(doc?.querySelectorAll('li') ?? [])].filter((li) => li.querySelector('a[href*="/detail/"]') && /対象期間/.test(li.textContent))
+    H.standbyRead = !!doc && cards.length > 0
+    for (const li of cards) {
+      if (!/\/restaurant\//.test(li.querySelector('a').getAttribute('href'))) continue
+      const name = clean(li.querySelector('.heading3')?.textContent)
+      // 「対象期間：2026年11月10日（火）から当面の間」→ [始まり, 終わり（決まっていなければ空）]
+      const spans = clean(li.textContent)
+        .split('対象期間：')
+        .slice(1)
+        .map((t) => {
+          const d = [...t.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日/g)]
+          let y = ''
+          return d.slice(0, 2).map((m) => `${(y = m[1] ?? y)}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`)
+        })
+        .filter((d) => d.length)
+        .map(([a, b]) => [a, b ?? ''])
+      if (H.shops[name]) H.shops[name].standby = spans
+      else H.standbyOthers.push(name)
+    }
+    return H
+  }
+
+  /**
+   * スーベニア（カップ・ランチケースなど）を付けられるフードを、写真つきで集める（src/souvenir.ts の SouvenirFile と同じ形）。
+   * スーベニアの商品ページの「対象メニュー：」をお店ごとに読み、そのお店のメニューページから同じ名前のものを探す
+   */
+  const readSouvenirs = async (foods) => {
+    const V = { updatedAt: new Date().toISOString(), items: {}, foods: {} }
+    const menus = new Map()
+    const days = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`)
+    /** お店のメニュー全部 */
+    const menuOf = async (url) => {
+      if (!menus.has(url)) {
+        const doc = await page(url)
+        const list = [...(doc?.querySelectorAll('li') ?? [])].flatMap((li) => {
+          const id = li.querySelector('a')?.getAttribute('href')?.match(/^\/food\/(\d+)\//)?.[1]
+          const img = li.querySelector('img')?.getAttribute('src')
+          if (!id || !img) return []
+          const [from = '', to = ''] = days(clean(li.querySelector('.definitionList')?.textContent))
+          return [{ id, name: clean(li.querySelector('h3')?.textContent), image: img.replace(/\?.*$/, ''), from, to }]
+        })
+        menus.set(url, list)
+      }
+      return menus.get(url)
+    }
+    // （）の中や記号の違いは無視して比べる
+    const key = (s) => s.replace(/\[[^\]]*\]|（[^）]*）/g, '').replace(/[･]/g, '・').replace(/\s+/g, '')
+    /** 対象メニューの名前 → お店のメニュー。ぴったり → 「〜セット」の中身 → 続きのある名前 → 前に言葉の付く名前 の順に探す */
+    const find = (target, list, from, to) => {
+      // 低アレルゲンのメニューは、名前の似た別の料理（ナッツ入りなど）と取り違えると危ないので、写真を付けない
+      if (/アレルゲン/.test(target)) return []
+      const t = key(target)
+      const base = /スペシャル|おすすめ/.test(t) ? t : t.replace(/セット$/, '')
+      const inTime = list.filter((m) => (!m.from || !to || m.from <= to) && (!m.to || !from || m.to >= from))
+      const rules = [(n) => n === t, (n) => n === t.replace(/セット$/, ''), (n) => n.startsWith(base), (n) => /^[ァ-ヶー]+$/.test(base) && n.endsWith(base)]
+      for (const r of rules) {
+        const hit = inTime.filter((m) => r(key(m.name)))
+        if (hit.length) return hit
+      }
+      return []
+    }
+    for (const id of [...new Set(foods.map((g) => g.id.split('_')[1]))]) {
+      const doc = await page(`/food/${id}/`)
+      if (!doc) continue
+      const rows = []
+      for (const li of doc.querySelectorAll('.linkList7 li')) {
+        const text = clean(li.querySelector('.definitionList')?.textContent)
+        const url = li.querySelector('a')?.getAttribute('href') ?? ''
+        const [from = '', to = ''] = days(text.split('対象メニュー')[0])
+        const row = { shop: clean(li.querySelector('h3')?.textContent), from, to, menus: [] }
+        const targets = (text.split('対象メニュー：')[1] ?? '').split('※')[0].split(/、(?![^（]*）)/).map(clean).filter(Boolean)
+        for (const name of targets) {
+          const hit = find(name, await menuOf(url.replace('/detail/', '/food/')), from, to)
+          for (const { id: f, ...m } of hit) V.foods[f] = m
+          row.menus.push({ name, foods: [...new Set(hit.map((m) => m.id))] })
+        }
+        rows.push(row)
+      }
+      // 「単品で購入することはできません」と書かれているか
+      V.items[`food_${id}`] = { addOn: /単品で購入することはできません/.test(doc.body.textContent), shops: rows }
+    }
+    // そのお店のメニューにまだ載っていないものは、ほかのお店の同じ名前のものを使う（お店で中身が違う「スペシャル〜」などは除く）
+    const every = [...menus.values()].flat()
+    for (const m of Object.values(V.items).flatMap((x) => x.shops.flatMap((r) => r.menus))) {
+      if (m.foods.length || /アレルゲン|スペシャル|おすすめ|セット$/.test(m.name)) continue
+      const hit = every.filter((x) => x.name === m.name)
+      for (const { id, ...x } of hit) V.foods[id] = x
+      m.foods = [...new Set(hit.map((x) => x.id))]
+    }
+    return V
+  }
+
+  /** 対象メニューのあるスーベニア。「〜付き」は最初からセットになっているので読まない */
+  const isSouvenir = (g) => !g.removedAt && /スーベニア/.test(g.name) && !/付き/.test(g.name)
+
   const run = async () => {
+    // 営業時間（hours）やスーベニア（souvenirs）だけを集めたいとき：先に window.__tdrOnly = 'hours' などとしてから動かす
+    if (window.__tdrOnly === 'hours') {
+      S.phase = '営業時間'
+      const hours = await readHours()
+      S.summary = { days: hours.dates.length, shops: Object.keys(hours.shops).length }
+      return pack({ v: 1, at: hours.updatedAt, hours })
+    }
+    if (window.__tdrOnly === 'souvenirs') {
+      S.phase = 'スーベニアの対象フード'
+      const souvenirs = await readSouvenirs((await load('food')).items.filter(isSouvenir))
+      S.summary = { souvenirs: Object.keys(souvenirs.items).length, foods: Object.keys(souvenirs.foods).length }
+      return pack({ v: 1, at: souvenirs.updatedAt, souvenirs })
+    }
     const live = { goods: (await load('goods')).items, food: (await load('food')).items }
     const areas = await load('areas')
     const out = { v: 1, at: new Date().toISOString(), seen: {}, add: {}, change: {}, removed: {}, goodsShops: {}, shops: {} }
@@ -107,9 +253,29 @@
       if (d) addShops(shopsOn(d).filter(([n]) => !areas.shops[n]))
     }
 
+    // 営業時間は商品とは別のデータ。読めなくても、商品の更新は続ける
+    S.phase = '営業時間'
+    try {
+      out.hours = await readHours()
+    } catch (e) {
+      S.hoursError = String(e?.message || e)
+    }
+
+    S.phase = 'スーベニアの対象フード'
+    try {
+      const gone = new Set(out.removed.food)
+      out.souvenirs = await readSouvenirs([...live.food.filter((g) => !gone.has(g.id)), ...out.add.food].filter(isSouvenir))
+    } catch (e) {
+      S.souvenirsError = String(e?.message || e)
+    }
+
     S.phase = 'まとめ'
     const count = (o) => [o.goods.length, o.food.length]
-    S.summary = { seen: out.seen, 'add[goods,food]': count(out.add), 'change[goods,food]': count(out.change), 'removed[goods,food]': count(out.removed), newShops: Object.keys(out.shops).length }
+    S.summary = { seen: out.seen, 'add[goods,food]': count(out.add), 'change[goods,food]': count(out.change), 'removed[goods,food]': count(out.removed), newShops: Object.keys(out.shops).length, hours: out.hours ? Object.keys(out.hours.shops).length : `読めない：${S.hoursError}`, souvenirs: out.souvenirs ? Object.keys(out.souvenirs.items).length : `読めない：${S.souvenirsError}` }
+    await pack(out)
+  }
+
+  const pack = async (out) => {
     // 大きいので圧縮し、アプリ側で照合できるように SHA-256 も付ける
     const txt = JSON.stringify(out)
     const buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())
