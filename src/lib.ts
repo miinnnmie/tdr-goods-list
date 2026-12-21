@@ -293,6 +293,8 @@ export interface Filters {
   sale: 'all' | 'onsale' | 'upcoming'
   /** all / TDL / TDS / 「TDL/エリア名」（area.ts） */
   park: string
+  /** お店の名前。all なら絞り込まない */
+  shop: string
   category: 'all' | Category
   q: string
   sort: 'new' | 'priceDesc' | 'priceAsc'
@@ -304,7 +306,7 @@ export interface Filters {
   visitDate: string
   visitPark: 'TDL' | 'TDS'
 }
-export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', category: 'all', q: '', sort: 'new', cols: 3, day: false, visitDate: '', visitPark: 'TDL' }
+export const defaultFilters: Filters = { kind: 'goods', decision: 'all', sale: 'all', park: 'all', shop: 'all', category: 'all', q: '', sort: 'new', cols: 3, day: false, visitDate: '', visitPark: 'TDL' }
 
 /** パークの絞り込み：ランドならランド＋共通、シーならシー＋共通。パーク不明の商品はどちらにも出す */
 export function matchPark(p: Park, f: string) {

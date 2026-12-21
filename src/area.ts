@@ -16,9 +16,13 @@ export interface AreaFile {
   goods: Record<string, string[]>
 }
 
+/** 売っているお店。フードは food.json の shops、グッズは areas.json の goods */
+export function shopsOf(g: Goods, f: AreaFile): string[] {
+  return g.shops?.length ? g.shops : (f.goods[g.id] ?? [])
+}
+
 export function areasOf(g: Goods, f: AreaFile): string[] {
-  const shops = g.shops?.length ? g.shops : (f.goods[g.id] ?? [])
-  return [...new Set(shops.flatMap((s) => f.shops[s] ?? []))]
+  return [...new Set(shopsOf(g, f).flatMap((s) => f.shops[s] ?? []))]
 }
 
 /** place は all / TDL / TDS / 「TDL/エリア名」。エリアを選んだときは、そのエリアの店で売っているものだけ */

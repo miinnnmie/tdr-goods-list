@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AREAS, areasOf, isPlace, matchPlace, type AreaFile } from './area'
+import { AREAS, areasOf, isPlace, matchPlace, shopsOf, type AreaFile } from './area'
 import { CATEGORIES, FOOD_CATEGORIES, categoryOf } from './category'
 import { CategoryMenu } from './components/CategoryMenu'
 import { DataDialog, type DataTab } from './components/DataDialog'
@@ -251,6 +251,28 @@ export default function App() {
     return m
   }, [inKind, areaFile])
 
+  /** お店の絞り込みの選択肢：選んでいるパーク・エリアにあるお店を、エリアごとにまとめる（件数はそのお店の商品の数） */
+  const shopGroups = useMemo(() => {
+    const n = new Map<string, number>()
+    for (const g of inKind) if (matchPlace(g, filters.park, areaFile)) for (const s of new Set(shopsOf(g, areaFile))) n.set(s, (n.get(s) ?? 0) + 1)
+    if (filters.shop !== 'all' && !n.has(filters.shop)) n.set(filters.shop, 0)
+    const parks = filters.park === 'all' ? (['TDL', 'TDS'] as const) : ([filters.park.split('/')[0]] as ('TDL' | 'TDS')[])
+    const groups = parks.flatMap((p) =>
+      AREAS[p]
+        .filter((a) => !filters.park.includes('/') || filters.park === `${p}/${a}`)
+        .map((a) => ({ label: a, key: `${p}/${a}`, options: [] as Option[] })),
+    )
+    const other = { label: 'その他', key: '', options: [] as Option[] }
+    for (const [s, c] of [...n].sort((a, b) => a[0].localeCompare(b[0], 'ja'))) {
+      const home = groups.find((g) => areaFile.shops[s]?.includes(g.key))
+      // ほかのエリア・パークのお店（同じ商品を売っている別の店）は出さない
+      const elsewhere = !home && !!areaFile.shops[s]?.length
+      if (home || s === filters.shop) (home ?? other).options.push([s, s, c])
+      else if (!elsewhere && !filters.park.includes('/')) other.options.push([s, s, c])
+    }
+    return [...groups, other].filter((g) => g.options.length)
+  }, [inKind, filters.park, filters.shop, areaFile])
+
   const pickOf = useCallback((id: string) => user.picks[id] ?? { quantity: 1 }, [user.picks])
 
   const totals = useMemo<Totals>(() => {
@@ -277,6 +299,7 @@ export default function App() {
       if (filters.decision === 'none' ? d : filters.decision !== 'all' && d !== filters.decision) return false
       if (filters.sale !== 'all' && (g.saleStatus !== filters.sale || isEnded(g))) return false
       if (!matchPlace(g, filters.park, areaFile)) return false
+      if (filters.shop !== 'all' && !shopsOf(g, areaFile).includes(filters.shop)) return false
       if (filters.category !== 'all' && categoryOf(g) !== filters.category) return false
       if (q && !`${g.name} ${g.series} ${g.option ?? ''} ${g.shops?.join(' ') ?? ''}`.toLowerCase().includes(q)) return false
       return true
@@ -399,7 +422,7 @@ export default function App() {
     setFilters((f) => ({
       ...f,
       day: k === 'day',
-      ...(f.kind === kind ? {} : { kind, category: 'all' as const, decision: f.decision === 'eat' || f.decision === 'buy' ? (kind === 'food' ? ('eat' as const) : ('buy' as const)) : f.decision }),
+      ...(f.kind === kind ? {} : { kind, category: 'all' as const, shop: 'all', decision: f.decision === 'eat' || f.decision === 'buy' ? (kind === 'food' ? ('eat' as const) : ('buy' as const)) : f.decision }),
     }))
   }
   const kindSwitch = (
@@ -476,13 +499,14 @@ export default function App() {
                 id="park"
                 label="エリア"
                 value={filters.park}
-                onChange={(v) => setF('park', v)}
+                onChange={(v) => setFilters((f) => ({ ...f, park: v, shop: 'all' }))}
                 options={[['all', 'すべて'], ['TDL', 'ランド'], ['TDS', 'シー']]}
                 groups={([['TDL', 'ランドのエリア'], ['TDS', 'シーのエリア']] as const).map(([p, label]) => ({
                   label,
                   options: AREAS[p].map((a): Option => [`${p}/${a}`, a, areaCounts[`${p}/${a}`] ?? 0]).filter(([v, , n]) => n || v === filters.park),
                 }))}
               />
+              <FilterSelect id="shop" label="お店" value={filters.shop} onChange={(v) => setF('shop', v)} options={[['all', 'すべて']]} groups={shopGroups} narrow />
             </>
           )}
         </header>
