@@ -20,7 +20,7 @@
    const r = await fetch('https://miinnnmie.github.io/tdr-goods-list/collect.js?t=' + Date.now()); (0, eval)(await r.text()); 'started'
    ```
 
-   7分ほどかかる。25秒ずつ待ちながら、次で進み具合を見る。`done` が true になるまで、このタブを動かさない。15分たっても終わらなければ止める。
+   10分ほどかかる。25秒ずつ待ちながら、次で進み具合を見る。`done` が true になるまで、このタブを動かさない。20分たっても終わらなければ止める。
 
    ```js
    for (let i = 0; i < 25 && !window.__up.done; i++) await new Promise((r) => setTimeout(r, 1000)); ({ ...window.__up, chunks: window.__up.chunks.length })

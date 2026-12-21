@@ -40,19 +40,61 @@
     food: ['name', 'option', 'price', 'imageUrl', 'releaseDate', 'endDate', 'shops', 'park', 'series'],
   }
 
+  /** ランドとシーのレストラン一覧のページ（営業時間とメニュー集めの両方で使うので、1回だけ読む） */
+  let lists
+  const restaurantLists = () =>
+    (lists ??= (async () => {
+      const out = []
+      for (const park of ['TDL', 'TDS']) out.push([park, await page(`/${park.toLowerCase()}/restaurant/list/`)])
+      return out
+    })())
+  /** 見出しには「NEW」の札が入ることがあるので、最初の文字だけを使う */
+  const restaurantName = (li) => clean(li.querySelector('h3')?.firstChild?.textContent)
+
+  /** ライスやパンなど、料理に足すだけのもの（値段が「プラス ¥…」のものや、ソース・トッピングだけのもの） */
+  const SIDE = /^(ライス|パン|ナン|パオ|メンマ|白髪ねぎ|半熟玉子|パルメザンチーズ|チーズ（\d+g）|だしセット|.*トッピング.*|.*ソース)$/
+  /**
+   * 特集ページには載らず、レストランごとのメニューにだけあるフードを足す（ハングリーベアのカレーなど）。
+   * 特集ページで見つかったものは、特集ページの情報のまま触らない
+   */
+  const addRestaurantMenus = async (store) => {
+    let added = 0
+    for (const [park, doc] of await restaurantLists()) {
+      for (const li of doc?.querySelectorAll('li[data-tags]') ?? []) {
+        const name = restaurantName(li)
+        const url = li.querySelector('a')?.getAttribute('href') ?? ''
+        if (!name || !/\/restaurant\/detail\/\d+\/?$/.test(url)) continue
+        const menu = await page(url.replace('/detail/', '/food/'))
+        for (const a of menu?.querySelectorAll('a[href^="/food/"]') ?? []) {
+          const head = clean(a.querySelector('h3')?.textContent)
+          const priceText = clean(a.querySelector('.text')?.textContent)
+          if (!head || SIDE.test(head) || (/^プラス/.test(priceText) && !/スーベニア/.test(head))) continue
+          // 「[販売期間] 2026年4月8日 ～ 2027年4月11日」
+          const d = [...clean(a.querySelector('.definitionList')?.textContent).replace(/.*販売休止.*/, '').matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`)
+          for (const g of window.__tdrFood(a.parentElement, { park, title: '' })) {
+            // 写真のないものは、アプリのデータの確認で止まるので入れない
+            if (store.all[g.id] || !g.imageUrl) continue
+            store.all[g.id] = { ...g, shops: [name], series: '', releaseDate: d[0] ?? '', endDate: d[1] ?? '' }
+            store.order.push(g.id)
+            added++
+          }
+        }
+      }
+    }
+    return added
+  }
+
   /**
    * レストラン一覧とスタンバイパスのページ → 日付ごとの営業時間など（src/hours.ts の HoursFile と同じ形）。
    * 一覧には、来月末までの日付ごとの時間が最初から入っているので、読むのは3ページだけ
    */
   const readHours = async () => {
     const H = { updatedAt: new Date().toISOString(), dates: [], times: [''], shops: {}, standbyOthers: [] }
-    for (const park of ['TDL', 'TDS']) {
-      const doc = await page(`/${park.toLowerCase()}/restaurant/list/`)
+    for (const [park, doc] of await restaurantLists()) {
       const list = [...(doc?.querySelectorAll('li[data-tags]') ?? [])]
       if (!list.length) stop(`${park} のレストラン一覧を読めない（公式サイトの作りが変わった可能性）`)
       for (const li of list) {
-        // 見出しには「NEW」の札が入ることがあるので、最初の文字だけを使う
-        const name = clean(li.querySelector('h3')?.firstChild?.textContent)
+        const name = restaurantName(li)
         const days = new Map()
         for (const d of li.querySelectorAll('[class*="date-"]')) {
           const m = d.className.match(/date-(\d{4})(\d\d)(\d\d)/)
@@ -207,6 +249,10 @@
       const bad = T.fails.filter(([, e]) => e !== '404')
       if (bad.length) stop(`読めないページ：${bad.map((b) => b.join(' ')).join(' / ')}`)
 
+      if (kind === 'food') {
+        S.phase = 'レストランごとのメニュー'
+        out.seen.foodFromMenus = await addRestaurantMenus(store)
+      }
       const now = new Map(T.listOf(store).map((g) => [g.id, { ...g, imageUrl: g.imageUrl.replace(/\?.*$/, '') }]))
       const old = new Map(live[kind].map((g) => [g.id, g]))
       const alive = live[kind].filter((g) => !g.removedAt)
