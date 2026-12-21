@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T12:43:37.584Z",
+  "updatedAt": "2026-12-21T17:43:28.158Z",
   "source": "https://www.tokyodisneyresort.jp/",
   "items": [
     {
@@ -1463,14 +1463,15 @@
       "name": "ポップコーン、バケット付き",
       "option": "",
       "price": 3000,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3646_1.24_1_Xib9vJK5.jpg",
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3646_1.25_1_Z1k909t2.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/3646/",
-      "releaseDate": "",
+      "releaseDate": "2026-12-20",
       "endDate": "",
       "shops": [
+        "トゥーンポップ",
         "ポップコーンワゴン（スカットルのスクーター前）"
       ],
-      "park": "TDS",
+      "park": "共通",
       "series": "ポップコーン",
       "firstSeen": "2026-12-19"
     },
@@ -1805,15 +1806,16 @@
       "name": "ポップコーン、バケット付き",
       "option": "",
       "price": 3600,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4075_1.21_1_3h1rJOrD.jpg",
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4075_1.22_1_obd1P332.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/4075/",
-      "releaseDate": "2026-07-01",
+      "releaseDate": "2026-12-20",
       "endDate": "",
       "shops": [
+        "ポップコーンワゴン（トレーディングポスト横）",
         "ポップコーンワゴン（ドックサイドステージ前）",
         "ポップコーンワゴン（アラビアンコースト前）"
       ],
-      "park": "TDS",
+      "park": "共通",
       "series": "ポップコーン",
       "firstSeen": "2026-12-19"
     },
@@ -2288,10 +2290,10 @@
     {
       "id": "food_4514",
       "kind": "food",
-      "name": "スペシャルドリンク（ヨーグルト、ブルーゼリー、サクラシロップ）、コレクタブルグラス付き",
+      "name": "スペシャルドリンク（ヨーグルト、ブルーゼリー、サクラシロップ）",
       "option": "",
-      "price": 2300,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4514_1.4_1_241n6c3M.jpg",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4514_1.5_1_38o42173.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/4514/",
       "releaseDate": "2026-04-08",
       "endDate": "2027-01-05",
@@ -2322,10 +2324,10 @@
     {
       "id": "food_4533",
       "kind": "food",
-      "name": "スペシャルソフトドリンク（ピーチシロップ、レモングラスシロップ、ウーロン茶）、コレクタブルグラス付き",
+      "name": "スペシャルソフトドリンク（ピーチシロップ、レモングラスシロップ、ウーロン茶）",
       "option": "",
-      "price": 2900,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4533_1.4_1_N2wEK1F0.jpg",
+      "price": 1500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4533_1.5_1_e0075J33.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/4533/",
       "releaseDate": "2026-04-08",
       "endDate": "2027-04-11",
@@ -3247,10 +3249,10 @@
     {
       "id": "food_4753",
       "kind": "food",
-      "name": "スペシャルソフトドリンク（グレープ、オレンジ、レモン）、コレクタブルグラス付き",
+      "name": "スペシャルソフトドリンク（グレープ、オレンジ、レモン）",
       "option": "",
-      "price": 2800,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4753_1.2_1_72n0f8w2.jpg",
+      "price": 1400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4753_1.3_1_70l9t9Ko.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/4753/",
       "releaseDate": "2026-07-06",
       "endDate": "2027-04-11",
@@ -3739,16 +3741,18 @@
       "name": "ポップコーン、バケット付き",
       "option": "",
       "price": 3800,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4928_1.5_1_5987Gsti.jpg",
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4928_1.6_1_0470C29R.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/4928/",
-      "releaseDate": "2026-09-17",
+      "releaseDate": "2026-12-20",
       "endDate": "",
       "shops": [
+        "ポップコーンワゴン（カフェ・オーリンズ前）",
+        "ポップコーンワゴン（イッツ・ア・スモールワールド前）",
         "ポップコーンワゴン（ハンガーステージ横）",
         "ポップコーンワゴン（フェアリー・ティンカーベルのビジーバギー前）"
       ],
-      "park": "TDS",
-      "series": "新登場メニュー！",
+      "park": "共通",
+      "series": "ポップコーン",
       "firstSeen": "2026-12-19"
     },
     {
@@ -5543,7 +5547,8 @@
       ],
       "park": "共通",
       "series": "「ディズニー・クリスマス」フードスーベニア",
-      "firstSeen": "2026-12-19"
+      "firstSeen": "2026-12-19",
+      "removedAt": "2026-12-22"
     },
     {
       "id": "food_5058",
@@ -5617,7 +5622,8 @@
       ],
       "park": "共通",
       "series": "「ディズニー・クリスマス」フードスーベニア",
-      "firstSeen": "2026-12-19"
+      "firstSeen": "2026-12-19",
+      "removedAt": "2026-12-22"
     },
     {
       "id": "food_5065",
@@ -5673,7 +5679,8 @@
       ],
       "park": "TDL",
       "series": "「ディズニー・クリスマス」フードスーベニア",
-      "firstSeen": "2026-12-19"
+      "firstSeen": "2026-12-19",
+      "removedAt": "2026-12-22"
     },
     {
       "id": "food_5067",
@@ -5690,7 +5697,8 @@
       ],
       "park": "TDL",
       "series": "「ディズニー・クリスマス」フードスーベニア",
-      "firstSeen": "2026-12-19"
+      "firstSeen": "2026-12-19",
+      "removedAt": "2026-12-22"
     },
     {
       "id": "food_5072",
@@ -7019,6 +7027,3407 @@
       "park": "TDL",
       "series": "新登場メニュー！",
       "firstSeen": "2026-12-19"
+    },
+    {
+      "id": "food_1094",
+      "name": "ポップコーン、バケット付き",
+      "option": "",
+      "price": 3400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1094_1.16_1_477Nk53R.jpg",
+      "releaseDate": "2026-12-20",
+      "endDate": "",
+      "shops": [
+        "ル・プティポッパー"
+      ],
+      "park": "TDL",
+      "series": "ポップコーン",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1094/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1644",
+      "name": "ポップコーン、バケット付き",
+      "option": "",
+      "price": 3400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1644_1.50_1_93Wi9q7V.jpg",
+      "releaseDate": "2026-12-20",
+      "endDate": "",
+      "shops": [
+        "ポップコーンワゴン（スウィートハート・カフェ前）"
+      ],
+      "park": "TDL",
+      "series": "ポップコーン",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1644/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2036",
+      "name": "ポップコーン、バケット付き",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2036_1.24_1_94hCg124.jpg",
+      "releaseDate": "2026-12-20",
+      "endDate": "",
+      "shops": [
+        "ポップコーンワゴン（プーさんのハニーハント前）"
+      ],
+      "park": "TDL",
+      "series": "ポップコーン",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2036/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3297",
+      "name": "ポップコーン、バケット付き",
+      "option": "",
+      "price": 3200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3297_1.25_1_D2213L59.jpg",
+      "releaseDate": "2026-12-20",
+      "endDate": "",
+      "shops": [
+        "ポップコーンワゴン（カウボーイ・クックハウス前）"
+      ],
+      "park": "共通",
+      "series": "ポップコーン",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3297/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4168",
+      "name": "ポップコーン、バケット付き",
+      "option": "",
+      "price": 3600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4168_1.13_1_GOj32m61.jpg",
+      "releaseDate": "2026-12-20",
+      "endDate": "",
+      "shops": [
+        "ポップ・ア・ロット・ポップコーン"
+      ],
+      "park": "TDL",
+      "series": "ポップコーン",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4168/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4793",
+      "name": "ポップコーン、バケット付き",
+      "option": "",
+      "price": 3100,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4793_1.3_1_5EO0n93F.jpg",
+      "releaseDate": "2026-12-20",
+      "endDate": "",
+      "shops": [
+        "ポップコーンワゴン（トレジャーコメット横）",
+        "ポップコーンワゴン（ザ・ガゼーボ横）"
+      ],
+      "park": "TDL",
+      "series": "ポップコーン",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4793/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1152",
+      "name": "アイスクリーム&フローズンデザート各種",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1152_1.6_1_s7VQn3DP.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "アイスクリームコーン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1152/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4929",
+      "name": "スパークリングワイン（ロゼ）",
+      "option": "",
+      "price": 1300,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4929_1.0_1_4jzFM59t.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2027-03-31",
+      "shops": [
+        "イーストサイド・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4929/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1475",
+      "name": "スーベニアプレート",
+      "option": "",
+      "price": 1100,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1475_1.17_1_tgmT50Zt.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "イーストサイド・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1475/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3990",
+      "name": "ドリンクジュレ（ピーチ＆ライチー）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3990_1.10_1_U8tEJ9D3.jpg",
+      "releaseDate": "2026-10-14",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3990/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2066",
+      "name": "チーズハンバーグデニッシュ",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2066_1.3_1_133sW848.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2066/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2480",
+      "name": "明太子＆チーズフォカッチャ",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2480_1.0_1_4897BG7W.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2480/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2481",
+      "name": "ツナ＆コーンフォカッチャ",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2481_1.0_1_93x528ET.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2481/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_109",
+      "name": "バナナ＆クルミマフィン",
+      "option": "",
+      "price": 380,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/109_1.12_1_ct994n1n.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/109/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_379",
+      "name": "クリームチーズ・ブラウニー",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/379_1.14_1_tGRtu900.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/379/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3497",
+      "name": "ミッキーシナモンロール",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3497_1.11_1_blK2tOJd.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3497/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3685",
+      "name": "クイニーアマン",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3685_1.4_1_lx70A5Mw.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3685/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3621",
+      "name": "レモンティー＆ラズベリーマフィン",
+      "option": "",
+      "price": 380,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3621_1.10_1_72ziIFu7.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スウィートハート・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3621/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4923",
+      "name": "ラッシー（ストロベリー）",
+      "option": "",
+      "price": 880,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4923_1.1_1_73312ua0.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2027-06-30",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4923/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4701",
+      "name": "ステーキプレート",
+      "option": "",
+      "price": 3380,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4701_1.1_1_k6d28pNo.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-06-30",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4701/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4691",
+      "name": "コンビプレート",
+      "option": "",
+      "price": 2180,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4691_1.0_1_797HW0Jl.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4691/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4692",
+      "name": "ベイマックス・プレート（チキンカレー）",
+      "option": "",
+      "price": 1580,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4692_1.0_1_064C97vL.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4692/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4693",
+      "name": "ベイマックス・プレート（ビーフストロガノフ）",
+      "option": "",
+      "price": 1780,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4693_1.0_1_u291o7K2.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4693/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1863",
+      "name": "シーフードとベーコンのトマトクリームスープ",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1863_1.4_1_L417578z.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1863/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4695",
+      "name": "シーザーサラダ、クリーミーバジルドレッシング",
+      "option": "",
+      "price": 680,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4695_1.0_1_thkc1NH5.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4695/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4696",
+      "name": "フレンチフライポテト",
+      "option": "",
+      "price": 580,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4696_1.0_1_932tO930.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4696/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2474",
+      "name": "チーズケーキ",
+      "option": "",
+      "price": 850,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2474_1.5_1_xwn8ArxX.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2474/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1385",
+      "name": "フロート",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1385_1.2_1_nQ807WtY.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "センターストリート・コーヒーハウス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1385/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1368",
+      "name": "ホットドッグ",
+      "option": "",
+      "price": 1140,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1368_1.19_1_kEo1l697.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "リフレッシュメントコーナー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1368/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1278",
+      "name": "フレンチフライポテト",
+      "option": "",
+      "price": 280,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1278_1.12_1_40d6Dg9I.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "リフレッシュメントコーナー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1278/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4238",
+      "name": "天麩羅膳",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4238_1.9_1_18a7M4Xz.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "れすとらん北齋"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4238/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4239",
+      "name": "ロースかつ膳",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4239_1.9_1_53c8FP3t.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "れすとらん北齋"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4239/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3010",
+      "name": "れすとらん北齋オリジナルパフェ",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3010_1.5_1_kr35Gdk4.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "れすとらん北齋"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3010/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1411",
+      "name": "スーベニアランチョンマット",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1411_1.3_1_8fk88QCa.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "れすとらん北齋"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1411/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4914",
+      "name": "トルティーヤサンド（チキン、チリコンカン、ワカモレ、チーズ）",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4914_1.0_1_3Nl33ey8.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "",
+      "shops": [
+        "カフェ・オーリンズ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4914/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4232",
+      "name": "アイスフルーツティー（ピーチ＆ラズベリー、バニラ）",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4232_1.1_1_7s9U2wOx.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "2026-12-25",
+      "shops": [
+        "クリスタルパレス・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4232/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4769",
+      "name": "ブッフェ",
+      "option": "",
+      "price": 2750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4769_1.1_1_R5ZcN9pg.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クリスタルパレス・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4769/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_374",
+      "name": "ソフトクリーム（アップルマンゴー／ミルク／ミックス）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/374_1.16_1_6i67tB0m.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "スクウィーザーズ・トロピカル・ジュースバー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/374/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2079",
+      "name": "ボイジャーセット",
+      "option": "",
+      "price": 1840,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2079_1.8_1_liP1T9t9.jpg",
+      "releaseDate": "2026-10-01",
+      "endDate": "2027-03-31",
+      "shops": [
+        "チャイナボイジャー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2079/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1054",
+      "name": "豚角煮ライス",
+      "option": "",
+      "price": 450,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1054_1.3_1_5ZgGb23J.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "チャイナボイジャー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1054/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1881",
+      "name": "蒸し餃子",
+      "option": "",
+      "price": 460,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1881_1.0_1_jHQi1Y6v.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "チャイナボイジャー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1881/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4459",
+      "name": "スパークリングドリンク（ブルーシロップ＆パイナップルシロップ）",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4459_1.5_1_Ou478138.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ブルーバイユー・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4459/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4460",
+      "name": "スパークリングカクテル（ラム、ブルーシロップ＆パイナップルシロップ）",
+      "option": "",
+      "price": 1600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4460_1.3_1_6n8F4V40.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ブルーバイユー・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4460/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3367",
+      "name": "ドナルドダックアイス（マンゴー）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3367_1.25_1_R5REV57E.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "フレッシュフルーツオアシス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3367/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1185",
+      "name": "ティラミス・クッキーサンドアイス",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1185_1.38_1_B0wwY4Q3.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "フレッシュフルーツオアシス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1185/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4175",
+      "name": "「ミッキーのレインボー・ルアウ」メニュー",
+      "option": "",
+      "price": 5500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4175_1.0_1_ynNMb8j9.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ポリネシアンテラス・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4175/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4178",
+      "name": "ポリネシアンパンチ（パイナップル、マンゴー、紅茶ゼリー）",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4178_1.2_1_5FBdty39.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ポリネシアンテラス・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4178/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4186",
+      "name": "シェフのおすすめセット",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4186_1.2_1_5RM2vgYl.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "キャンプ・ウッドチャック・キッチン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4186/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1349",
+      "name": "おにぎりサンド（牛カルビ）",
+      "option": "",
+      "price": 1250,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1349_1.17_1_lH60dED1.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "キャンプ・ウッドチャック・キッチン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1349/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5151",
+      "name": "コンボ・ボウル",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5151_1.0_1_54mAi78h.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "",
+      "shops": [
+        "キャンプ・ウッドチャック・キッチン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5151/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_256",
+      "name": "チキンカレー",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/256_1.2_1_k0duu8w7.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/256/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_255",
+      "name": "ポークカツカレー",
+      "option": "",
+      "price": 1100,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/255_1.2_1_6O4fO1J5.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/255/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1036",
+      "name": "ハングリーベア・カレー",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1036_1.4_1_645Vq4Jh.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1036/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_397",
+      "name": "カップサラダ",
+      "option": "",
+      "price": 360,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/397_1.5_1_5RhF173U.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/397/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_414",
+      "name": "タンドーリチキン（１ピース）",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/414_1.5_1_C6612AGk.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/414/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4855",
+      "name": "ポークカツ",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4855_1.0_1_162RRIv0.jpg",
+      "releaseDate": "2026-09-01",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4855/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_257",
+      "name": "とんがりコーン",
+      "option": "",
+      "price": 220,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/257_1.2_1_0K2j229J.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ハングリーベア・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/257/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_29",
+      "name": "スパイシースモークチキンレッグ",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/29_1.10_1_1RBc3p2n.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "プラザパビリオン・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/29/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3200",
+      "name": "ミックスサラダ（骨付きチキン）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3200_1.0_1_48zz4H9g.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "プラザパビリオン・レストラン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3200/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1978",
+      "name": "ポークライスロール",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1978_1.11_1_yl8191cf.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "",
+      "shops": [
+        "ペコスビル・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1978/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4931",
+      "name": "ビーフシチューのオムライス、ベーコン添え",
+      "option": "",
+      "price": 1680,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4931_1.0_1_9u3JF0d3.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "",
+      "shops": [
+        "グランマ・サラのキッチン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4931/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4933",
+      "name": "フライドポテト",
+      "option": "",
+      "price": 440,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4933_1.0_1_24xVbsI1.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "",
+      "shops": [
+        "グランマ・サラのキッチン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4933/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5075",
+      "name": "クリッターサンデー",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5075_1.1_1_PIb253fh.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-03-31",
+      "shops": [
+        "ラケッティのラクーンサルーン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5075/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5070",
+      "name": "ソフトクリーム（チョコレート）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5070_1.0_1_2l8yzcML.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "",
+      "shops": [
+        "ラケッティのラクーンサルーン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5070/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_138",
+      "name": "ソフトクリーム （チョコレート/ミルク/ミックス）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/138_1.19_1_6PPff3q0.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラケッティのラクーンサルーン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/138/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2247",
+      "name": "おすすめピザセット",
+      "option": "",
+      "price": 960,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2247_1.7_1_6T74JPXB.jpg",
+      "releaseDate": "2026-06-01",
+      "endDate": "2027-08-31",
+      "shops": [
+        "キャプテンフックス・ギャレー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2247/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1947",
+      "name": "シーフードピザ",
+      "option": "",
+      "price": 880,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1947_1.13_1_klXmb5dq.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "キャプテンフックス・ギャレー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1947/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_169",
+      "name": "ベイクドチーズポテト",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/169_1.4_1_9I69X36X.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "キャプテンフックス・ギャレー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/169/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2871",
+      "name": "クイーン・オブ・ケーキドリンク（チョコ＆バナナ）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2871_1.2_1_h91xU2vw.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2871/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1230",
+      "name": "ローストチキン",
+      "option": "",
+      "price": 1780,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1230_1.4_1_sm6Rf6iM.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1230/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1229",
+      "name": "シーザーサラダ",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1229_1.1_1_5Y82RXtT.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1229/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1234",
+      "name": "アンバースデーケーキ",
+      "option": "",
+      "price": 2300,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1234_1.6_1_G8Bod3JV.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1234/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3342",
+      "name": "カスタードプリン、スーベニアカップ付き",
+      "option": "",
+      "price": 1150,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3342_1.1_1_q2t89z2S.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3342/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1235",
+      "name": "ハートのストロベリームース、スーベニアプレート付き",
+      "option": "",
+      "price": 1250,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1235_1.3_1_7Cu4YK3B.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1235/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3262",
+      "name": "ラズベリー＆レモンムースケーキ",
+      "option": "",
+      "price": 650,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3262_1.3_1_1VRM68OH.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "クイーン・オブ・ハートのバンケットホール"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3262/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1459",
+      "name": "ティポトルタ（スウィートポテト）",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1459_1.19_1_8p8hrME1.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ビレッジペイストリー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1459/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2522",
+      "name": "ティポトルタ(チョコレート＆オレンジ)",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2522_1.12_1_1669M5J0.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ビレッジペイストリー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2522/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3346",
+      "name": "アソートプレート",
+      "option": "",
+      "price": 1280,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3346_1.6_1_few5iqm2.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3346/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3347",
+      "name": "クロックムッシュ",
+      "option": "",
+      "price": 920,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3347_1.10_1_QXW79bVx.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3347/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3348",
+      "name": "ハンターズ・パイ（ビーフストロガノフ）",
+      "option": "",
+      "price": 880,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3348_1.3_1_M2cpOX96.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3348/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3349",
+      "name": "オニオンハッシュドポテト",
+      "option": "",
+      "price": 440,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3349_1.1_1_8c80F68Y.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3349/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1019",
+      "name": "スウィート・ガストン",
+      "option": "",
+      "price": 480,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1019_1.1_1_403j8Z2f.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1019/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1293",
+      "name": "ル・フウズ・チュロス（アップルキャラメル）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1293_1.15_1_eXYClm7a.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1293/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1020",
+      "name": "ベリーチアーズ",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1020_1.17_1_R3oSrgQ8.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ラ・タベルヌ・ド・ガストン"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1020/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4036",
+      "name": "ミッキー・クッキーサンドアイス",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4036_1.18_1_r8664dbs.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "アイスクリームワゴン（ファンタジーランド・フォレストシアター横）"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4036/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3313",
+      "name": "マスカットアイス",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3313_1.33_1_FaL71n4X.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "アイスクリームワゴン（ファンタジーランド・フォレストシアター横）"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3313/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4415",
+      "name": "ドナルドダックまん（チーズバーガー味）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4415_1.1_1_NTC8d6z3.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-03-31",
+      "shops": [
+        "トゥーントーン・トリート"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4415/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3032",
+      "name": "ロング･ナン（ミートソース）",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3032_1.9_1_9FT44321.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "トゥーントーン・トリート"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3032/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3940",
+      "name": "テリヤキチキンパオ（エッグ＆BBQソース）",
+      "option": "",
+      "price": 700,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3940_1.2_1_006C9mPB.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヒューイ・デューイ・ルーイのグッドタイム・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3940/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3938",
+      "name": "ミッキーピザ（ベーコン＆バジル）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3938_1.2_1_JwOr9U59.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヒューイ・デューイ・ルーイのグッドタイム・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3938/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4187",
+      "name": "フライドフィッシュパオ（チーズ＆タルタルソース）",
+      "option": "",
+      "price": 700,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4187_1.0_1_3Qr2C201.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヒューイ・デューイ・ルーイのグッドタイム・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4187/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3941",
+      "name": "フレンチフライポテト",
+      "option": "",
+      "price": 360,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3941_1.0_1_P5k43E38.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヒューイ・デューイ・ルーイのグッドタイム・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3941/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_134",
+      "name": "骨付きソーセージ",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/134_1.1_1_HFZ5bzUG.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヒューイ・デューイ・ルーイのグッドタイム・カフェ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/134/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4571",
+      "name": "おすすめバーガーセット",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4571_1.0_1_G929GP50.jpg",
+      "releaseDate": "2026-04-01",
+      "endDate": "",
+      "shops": [
+        "トゥモローランド・テラス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4571/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4572",
+      "name": "スパークリングドリンク（パイナップル＆オレンジ、ナタデココ）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4572_1.5_1_l69XIIn0.jpg",
+      "releaseDate": "2026-04-01",
+      "endDate": "",
+      "shops": [
+        "トゥモローランド・テラス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4572/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4430",
+      "name": "ミッキーチュロス（シナモン）、ストロベリーアイス付き",
+      "option": "",
+      "price": 700,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4430_1.1_1_d31FG2s4.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-03-31",
+      "shops": [
+        "トゥモローランド・テラス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4430/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1941",
+      "name": "ベーコンチーズバーガー（BBQトマトソース）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1941_1.15_1_794d398o.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "トゥモローランド・テラス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1941/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1942",
+      "name": "フライドチキンバーガー（タルタルソース）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1942_1.15_1_34946nT4.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "トゥモローランド・テラス"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1942/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_294",
+      "name": "ソフトサラミソーセージのピザ",
+      "option": "",
+      "price": 1130,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/294_1.16_1_9119330D.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "",
+      "shops": [
+        "パン・ギャラクティック・ピザ・ポート"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/294/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2371",
+      "name": "リトルグリーンまん、スーベニアケース付き",
+      "option": "",
+      "price": 1400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2371_1.21_1_50N46hL2.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "パン・ギャラクティック・ピザ・ポート"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2371/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2603",
+      "name": "BBポップコーン、レギュラーボックス",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2603_1.1_1_20M747Ux.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ビッグポップ"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2603/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5049",
+      "name": "ベジタブルとベーコンのクリームスープ",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5049_1.0_1_v7tcQtw5.jpg",
+      "releaseDate": "2026-11-15",
+      "endDate": "2027-03-31",
+      "shops": [
+        "プラズマ・レイズ・ダイナー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5049/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4537",
+      "name": "骨付きチキンとハッシュドビーフライス（牛カルビ、エッグ）",
+      "option": "",
+      "price": 1740,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4537_1.0_1_aq20893n.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "プラズマ・レイズ・ダイナー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4537/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4538",
+      "name": "エビフライとハッシュドビーフライス（牛カルビ、エッグ）",
+      "option": "",
+      "price": 1740,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4538_1.0_1_x8yO0q8u.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "プラズマ・レイズ・ダイナー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4538/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3243",
+      "name": "チキンテンダーとチーズフライ",
+      "option": "",
+      "price": 650,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3243_1.2_1_1ZmY6RYz.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "プラズマ・レイズ・ダイナー"
+      ],
+      "park": "TDL",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3243/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4910",
+      "name": "シーフードと生ハムのサラダ",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4910_1.0_1_27i3T0L7.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4910/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4911",
+      "name": "カリフラワーとエビのクリームスープ",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4911_1.0_1_re03m14M.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4911/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4912",
+      "name": "ローストビーフ バルサミコソース、トリュフ風味のマッシュポテト添え",
+      "option": "",
+      "price": 2000,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4912_1.0_1_8dc8rcb8.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4912/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5127",
+      "name": "白インゲン豆のスープ",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5127_1.0_1_4bN67W75.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5127/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5128",
+      "name": "ポルペッティの香草トマト煮込み",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5128_1.0_1_L4j4O5R2.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5128/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5130",
+      "name": "レモンヨーグルトムース",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5130_1.0_1_OW5838Ez.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5130/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4721",
+      "name": "フライドポテト（レモンソルトシーズニング）",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4721_1.2_1_1KY2y0n5.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "2027-04-30",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4721/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4725",
+      "name": "白ワイン（グラス）",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4725_1.1_1_4mS9b9os.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "2027-04-30",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4725/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4726",
+      "name": "赤ワイン（グラス）",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4726_1.1_1_173baa3s.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "2027-04-30",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4726/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3026",
+      "name": "ローストチキン",
+      "option": "",
+      "price": 1850,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3026_1.1_1_5712A47w.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "カフェ・ポルトフィーノ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3026/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1415",
+      "name": "チョコチップ＆クルミのビスコッティ",
+      "option": "",
+      "price": 200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1415_1.8_1_oVgcU0kD.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ゴンドリエ・スナック"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1415/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4588",
+      "name": "スパゲッティ、シーフードのカルボナーラソース（トリュフ風味）",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4588_1.2_1_w76574g6.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ザンビーニ･ブラザーズ･リストランテ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4588/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4589",
+      "name": "ピッツァ・マルゲリータ",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4589_1.5_1_189X896U.jpg",
+      "releaseDate": "2026-04-08",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ザンビーニ･ブラザーズ･リストランテ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4589/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2695",
+      "name": "ミートボール・スパゲッティ",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2695_1.1_1_7772s6ZS.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ザンビーニ･ブラザーズ･リストランテ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2695/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1996",
+      "name": "シーフードピッツァ（エッグ＆サーモントラウト）",
+      "option": "",
+      "price": 1400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1996_1.8_1_0oYo59eq.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ザンビーニ･ブラザーズ･リストランテ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1996/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3743",
+      "name": "ミックスサラダ（生ハム）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3743_1.0_1_42Z92v3b.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ザンビーニ･ブラザーズ･リストランテ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3743/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3688",
+      "name": "マゼラン",
+      "option": "",
+      "price": 8000,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3688_1.5_1_7gg8B54j.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "マゼランズ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3688/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2743",
+      "name": "ビーフパイ （チーズ＆トリュフ風味）",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2743_1.9_1_zu59Y60U.jpg",
+      "releaseDate": "2023-09-01",
+      "endDate": "2027-05-05",
+      "shops": [
+        "マンマ・ビスコッティーズ・ベーカリー"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2743/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1954",
+      "name": "コーヒータピオカラテ",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1954_1.8_1_Qtba82ay.jpg",
+      "releaseDate": "2023-02-21",
+      "endDate": "",
+      "shops": [
+        "マンマ・ビスコッティーズ・ベーカリー"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1954/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1119",
+      "name": "チキンマヨネーズデニッシュ",
+      "option": "",
+      "price": 360,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1119_1.11_1_731X1eLS.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "マンマ・ビスコッティーズ・ベーカリー"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1119/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3498",
+      "name": "クイニーアマン（コーヒー風味）",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3498_1.9_1_UP94IC79.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "マンマ・ビスコッティーズ・ベーカリー"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3498/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5118",
+      "name": "アンティパスト・ミスト",
+      "option": "",
+      "price": 1300,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5118_1.0_1_I6lOxW03.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5118/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5120",
+      "name": "ボネとエスプレッソアイスクリーム",
+      "option": "",
+      "price": 1300,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5120_1.0_1_2039LqcG.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5120/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4843",
+      "name": "パンチェッタとチーマ・ディ・ラーパのピッツァ",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4843_1.0_1_5R06rwax.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2027-04-11",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4843/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4842",
+      "name": "キノコのクリームスープ、トリュフの香り",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4842_1.0_1_IpBDi50P.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2027-04-11",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4842/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3479",
+      "name": "スパークリングワインカクテル（マンダリンオレンジ）",
+      "option": "",
+      "price": 1000,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3479_1.2_1_bY8a3j6b.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "2027-06-30",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3479/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4984",
+      "name": "アンティパスト・ミスト",
+      "option": "",
+      "price": 1300,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4984_1.1_1_d20ZDgc4.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "2026-12-25",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4984/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4985",
+      "name": "スパゲッティ・アッラ・ネラーノ",
+      "option": "",
+      "price": 2200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4985_1.1_1_2O8opB94.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "2026-12-25",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4985/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4986",
+      "name": "ホワイトチョコとベリーとピスタチオのドルチェ",
+      "option": "",
+      "price": 1300,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4986_1.1_1_gkoShkl8.jpg",
+      "releaseDate": "2026-11-01",
+      "endDate": "2026-12-25",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4986/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1170",
+      "name": "シェフサラダ",
+      "option": "",
+      "price": 1020,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1170_1.1_1_R07R9OTT.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1170/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1167",
+      "name": "ピッツァ･マルゲリータ",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1167_1.8_1_8ZQ018jN.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1167/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1172",
+      "name": "ティラミス",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1172_1.3_1_375Y10g3.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1172/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2628",
+      "name": "グラスワインセット お好きなグラスワインを２杯お選びください。",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2628_1.4_1_7S66Z3h9.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "リストランテ・ディ・カナレット"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2628/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1498",
+      "name": "プルドポーク・チーズバーガー",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1498_1.19_1_7lY04a72.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ケープコッド・クックオフ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1498/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2090",
+      "name": "ベーコンエッグバーガー",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2090_1.17_1_19jrNp1T.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ケープコッド・クックオフ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2090/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4915",
+      "name": "スーベニアケース",
+      "option": "",
+      "price": 1000,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4915_1.1_1_62202v12.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ケープコッド・クックオフ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4915/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4018",
+      "name": "グミキャンディー、ミニスナックケース付き",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4018_1.3_1_ca81ZB41.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ケープコッド・クックオフ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4018/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1919",
+      "name": "アソーテッドスナック",
+      "option": "",
+      "price": 1600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1919_1.4_1_4ns87uj3.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "テディ・ルーズヴェルト・ラウンジ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1919/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3188",
+      "name": "アペタイザープレート",
+      "option": "",
+      "price": 2600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3188_1.3_1_q6LRup78.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "テディ・ルーズヴェルト・ラウンジ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3188/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1920",
+      "name": "サンドウィッチプレート",
+      "option": "",
+      "price": 2800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1920_1.8_1_9Vy9025m.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "テディ・ルーズヴェルト・ラウンジ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1920/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4355",
+      "name": "シティセレナーデ（ノンアルコール）",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4355_1.0_1_33A79cS4.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "テディ・ルーズヴェルト・ラウンジ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4355/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_126",
+      "name": "ホットドッグ",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/126_1.8_1_W97Bps94.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "デランシー・ケータリング"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/126/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4477",
+      "name": "グラタン仕立てのアボカドチーズバーガー、骨付きソーセージとオニオンリング添え",
+      "option": "",
+      "price": 1480,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4477_1.2_1_c96kFir2.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ドックサイドダイナー"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4477/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4478",
+      "name": "ホットデニッシュサンド（パストラミビーフ＆チーズ）",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4478_1.2_1_1kkRa189.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ドックサイドダイナー"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4478/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4426",
+      "name": "スパークリングカクテル（ウイスキー＆ミックスベリー）",
+      "option": "",
+      "price": 880,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4426_1.2_1_VjVTdVcZ.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ニューヨーク・デリ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4426/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2219",
+      "name": "ルーベン･ホットサンド",
+      "option": "",
+      "price": 1720,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2219_1.11_1_qt3qbvI8.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ニューヨーク・デリ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2219/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3491",
+      "name": "デニッシュサンド",
+      "option": "",
+      "price": 1630,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3491_1.4_1_LF415n73.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ニューヨーク・デリ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3491/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2940",
+      "name": "ミックスサラダ（パストラミビーフ）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2940_1.0_1_02H9q43v.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ニューヨーク・デリ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2940/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3490",
+      "name": "チーズケーキ",
+      "option": "",
+      "price": 700,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3490_1.2_1_Fgc73210.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "ニューヨーク・デリ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3490/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3679",
+      "name": "【店舗オープン～10:30まで販売】ホットデニッシュサンド（エッグ＆生ハム）",
+      "option": "",
+      "price": 650,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3679_1.1_1_76v84cc6.jpg",
+      "releaseDate": "2026-10-01",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ハドソンリバー・ハーベスト"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3679/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4799",
+      "name": "和牛すき焼き重",
+      "option": "",
+      "price": 2900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4799_1.0_1_0QE3290l.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4799/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4796",
+      "name": "天麩羅重",
+      "option": "",
+      "price": 2900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4796_1.1_1_18Xv9U27.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4796/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4798",
+      "name": "海鮮重",
+      "option": "",
+      "price": 3000,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4798_1.0_1_1660PTjZ.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4798/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2423",
+      "name": "チャーリー特製味噌クラムチャウダー",
+      "option": "",
+      "price": 700,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2423_1.2_1_7lQ9i7Z1.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2423/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4800",
+      "name": "肴三種",
+      "option": "",
+      "price": 1500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4800_1.0_1_JBO8WQN8.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4800/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4801",
+      "name": "レストラン櫻オリジナルパフェ",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4801_1.2_1_MlU06D09.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4801/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4806",
+      "name": "飲み比べセット（仁勇、八海山、高清水）",
+      "option": "",
+      "price": 1500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4806_1.0_1_v6QI5j73.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "レストラン櫻"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4806/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_103",
+      "name": "フライドピザ（チキン＆モッツァレッラ）",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/103_1.8_1_3w1S8jT7.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ブリーズウェイ・バイツ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/103/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_131",
+      "name": "寿司ロール（シュリンプ＆チキンカツ）",
+      "option": "",
+      "price": 650,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/131_1.5_1_x4DC785W.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ベイサイド・テイクアウト"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/131/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4891",
+      "name": "ハンバーグ、みそデミグラスソース エッグベネディクト風タルト添え",
+      "option": "",
+      "price": 1680,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4891_1.0_1_THcei82V.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4891/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4892",
+      "name": "ホワイトチョコムースとベリーガナッシュのケーキ",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4892_1.0_1_VsQs18J1.jpg",
+      "releaseDate": "2026-09-15",
+      "endDate": "2026-12-25",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4892/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5108",
+      "name": "ハンバーグ、赤ワイン風味のデミグラスソース エッグ添え",
+      "option": "",
+      "price": 1680,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5108_1.0_1_4MlJ923D.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5108/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_5109",
+      "name": "レモンヨーグルトムース",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5109_1.0_1_jc205W57.jpg",
+      "releaseDate": "2026-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/5109/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4787",
+      "name": "フライドポテト",
+      "option": "",
+      "price": 350,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4787_1.1_1_597s80p8.jpg",
+      "releaseDate": "2026-07-01",
+      "endDate": "",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4787/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3234",
+      "name": "ミックスサラダ（スモークチキン＆チーズ）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3234_1.0_1_d82C0N8p.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3234/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2573",
+      "name": "ミックスフライ",
+      "option": "",
+      "price": 1480,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2573_1.7_1_14U5105q.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2573/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3333",
+      "name": "スパイシーチキンのオーブン焼き",
+      "option": "",
+      "price": 1250,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3333_1.0_1_r1H47x52.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ホライズンベイ・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3333/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1187",
+      "name": "ミニーアイスバー（ピーチ＆ラズベリー）",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1187_1.29_1_7K17gm6f.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "アイスクリームワゴン（ホライズンベイ・レストラン横）"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1187/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1188",
+      "name": "シーソルト・アイスモナカ",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1188_1.17_1_9A7J0BP0.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "アイスクリームワゴン（ホライズンベイ・レストラン横）"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1188/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4649",
+      "name": "スペシャルうきわまんセット",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4649_1.4_1_033T4ZUO.jpg",
+      "releaseDate": "2026-04-08",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ミゲルズ・エルドラド・キャンティーナ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4649/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_506",
+      "name": "スパイシースモークチキンレッグ",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/506_1.10_1_27UGU105.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ミゲルズ・エルドラド・キャンティーナ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/506/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2724",
+      "name": "ポークライスロール",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2724_1.7_1_ErFA98Aj.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ミゲルズ・エルドラド・キャンティーナ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2724/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_507",
+      "name": "コーンチップス、アボカドディップ付き",
+      "option": "",
+      "price": 360,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/507_1.8_1_7nu66x19.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ミゲルズ・エルドラド・キャンティーナ"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/507/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4583",
+      "name": "スペシャルセット",
+      "option": "",
+      "price": 1500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4583_1.6_1_udG6X8ZP.jpg",
+      "releaseDate": "2026-04-08",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ユカタン・ベースキャンプ・グリル"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4583/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3693",
+      "name": "ミスティッククリスタル・ドリンク（ピーチ＆マンゴー）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3693_1.2_1_9en387o1.jpg",
+      "releaseDate": "2026-11-03",
+      "endDate": "2026-12-25",
+      "shops": [
+        "ユカタン・ベースキャンプ・グリル"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3693/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3964",
+      "name": "ハッシュドビーフのユカタンライスボウル（骨付きチキン、ベーコン、エッグ）",
+      "option": "",
+      "price": 1580,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3964_1.3_1_3vr0964q.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ユカタン・ベースキャンプ・グリル"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3964/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2941",
+      "name": "ミックスサラダ（ケイジャンチキン）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2941_1.0_1_30i8569D.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ユカタン・ベースキャンプ・グリル"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2941/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1045",
+      "name": "スパークリングタピオカティー（マンゴー）",
+      "option": "",
+      "price": 750,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1045_1.4_1_8YT3b40x.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ロストリバークックハウス"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1045/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3129",
+      "name": "ロストキッズスナックボックス（レモンティーチキン）",
+      "option": "",
+      "price": 900,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3129_1.3_1_bR4YJ0P7.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ルックアウト・クックアウト"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3129/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3904",
+      "name": "スモークチキンレッグ",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3904_1.8_1_7254F811.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ルックアウト・クックアウト"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3904/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4420",
+      "name": "オリジナルカクテル（ジャスミン焼酎＆グレープフルーツ）",
+      "option": "",
+      "price": 800,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4420_1.4_1_h002dpsI.jpg",
+      "releaseDate": "2025-12-26",
+      "endDate": "2027-04-11",
+      "shops": [
+        "カスバ・フードコート"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4420/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4465",
+      "name": "ビーフカリーライス（中辛）",
+      "option": "",
+      "price": 1200,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4465_1.0_1_354VN5Jw.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "カスバ・フードコート"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4465/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4466",
+      "name": "チキンカリーライス（甘口）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4466_1.0_1_To07bd04.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "カスバ・フードコート"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4466/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_415",
+      "name": "ココナッツプリン",
+      "option": "",
+      "price": 500,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/415_1.6_1_7W84e00R.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "カスバ・フードコート"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/415/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3978",
+      "name": "シェフのおすすめセット",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3978_1.5_1_Jg6129xt.jpg",
+      "releaseDate": "2025-04-07",
+      "endDate": "2027-04-11",
+      "shops": [
+        "セバスチャンのカリプソキッチン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3978/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_742",
+      "name": "ポップン・シュリンプ",
+      "option": "",
+      "price": 400,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/742_1.5_1_1GSXKi35.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "セバスチャンのカリプソキッチン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/742/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4947",
+      "name": "海老ワンタン麺 オマール海老の白湯スープ、煮たまご添え",
+      "option": "",
+      "price": 1480,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4947_1.0_1_T6A89zO2.jpg",
+      "releaseDate": "2026-10-01",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4947/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4948",
+      "name": "豚の角煮",
+      "option": "",
+      "price": 600,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4948_1.0_1_51s4B31V.jpg",
+      "releaseDate": "2026-10-01",
+      "endDate": "2027-04-11",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4948/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_1844",
+      "name": "マーボー豆腐のあんかけチャーハン",
+      "option": "",
+      "price": 1280,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/1844_1.1_1_d1434s0o.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/1844/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_40",
+      "name": "チャーシューと玉子のチャーハン",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/40_1.1_1_957pV909.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/40/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_42",
+      "name": "マーボー豆腐",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/42_1.1_1_9LvUK7lc.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/42/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_3023",
+      "name": "鶏の唐揚げ、ネギ塩ダレ",
+      "option": "",
+      "price": 980,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/3023_1.0_1_M8m343t8.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/3023/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_2986",
+      "name": "ミックスサラダ（チキン）",
+      "option": "",
+      "price": 950,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/2986_1.1_1_77002204.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/2986/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_4328",
+      "name": "点心三種",
+      "option": "",
+      "price": 680,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/4328_1.1_1_k5c4mQP3.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/4328/",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "id": "food_939",
+      "name": "春巻き（3個）",
+      "option": "",
+      "price": 380,
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/939_1.1_1_3E2g956y.jpg",
+      "releaseDate": "",
+      "endDate": "",
+      "shops": [
+        "ヴォルケイニア・レストラン"
+      ],
+      "park": "TDS",
+      "series": "",
+      "kind": "food",
+      "officialUrl": "https://www.tokyodisneyresort.jp/food/939/",
+      "firstSeen": "2026-12-22"
     }
   ]
 }
