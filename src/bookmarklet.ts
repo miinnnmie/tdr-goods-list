@@ -216,7 +216,6 @@ async function listQueue(kind){
   }
   return queue;
 }
-var GOODS_LISTS=['list/8004/','list/8012/','list/8097/','list/8047/','list/8073/','list/8008/','new.html','comingsoon.html'];
 function listItems(doc,park){
   var o=[];
   doc.querySelectorAll('a[href]').forEach(function(a){
@@ -227,6 +226,7 @@ function listItems(doc,park){
   return o;
 }
 async function goodsLists(st){
+  var GOODS_LISTS=['list/8004/','list/8012/','list/8097/','list/8047/','list/8073/','list/8008/','new.html','comingsoon.html'];
   var fail=0;
   for(var i=0;i<GOODS_LISTS.length*2;i++){
     var pk=i<GOODS_LISTS.length?'TDL':'TDS',path='/'+pk.toLowerCase()+'/goods/'+GOODS_LISTS[i%GOODS_LISTS.length];

@@ -85,7 +85,7 @@
               continue
             }
             if (!g.imageUrl) continue
-            store.all[g.id] = { ...g, shops: [name], series: '', releaseDate: d[0] ?? '', endDate: d[1] ?? '', paused }
+            store.all[g.id] = { ...g, shops: [name], series: '', releaseDate: d[0] ?? '', endDate: d[1] ?? '', paused, menu: true }
             store.order.push(g.id)
             mine.add(g.id)
           }
@@ -288,6 +288,11 @@
         // 種類別の一覧やレストランのメニューには、特集の名前や（発売後の）発売日が載っていない。前に分かっていれば残す
         for (const k of ['series', 'releaseDate']) if (!a[k]) a[k] = b[k]
         if (g.paused) a.endDate = b.endDate
+        if (g.menu) {
+          // メニューに載っているのは、お店ごとの販売期間と単品の値段だけ。前に分かっている発売日と、セットなどの値段は残す
+          if (b.releaseDate) a.releaseDate = b.releaseDate
+          if (old.has(`${g.id}_2`) && !now.has(`${g.id}_2`)) for (const k of ['option', 'price']) a[k] = b[k]
+        }
         const d = FIELDS[kind].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
         if (d.length || o.removedAt) out.change[kind].push({ id: g.id, ...Object.fromEntries(d.map((k) => [k, a[k]])) })
       }
