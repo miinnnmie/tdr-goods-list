@@ -116,8 +116,10 @@ for (const kind of partOnly ? [] : (['goods', 'food'] as const)) {
     }
     // 前の回の更新がまだ公開されていないと、手元にはもうあることがある。そのときは最初に見つけた日を残す
     const had = map.get(g.id)
+    // 発売日も「NEW」もないグッズは前からある定番なので、新着順で先頭に来ないよう、見つけた日を付けない
+    const standard = kind === 'goods' && !g.releaseDate && !g.isNew
     const num = g.id.split('_')[kind === 'food' ? 1 : 0]
-    const item = { ...g, ...(kind === 'food' ? { kind: 'food' } : {}), officialUrl: `https://www.tokyodisneyresort.jp/${kind}/${num}/`, firstSeen: had?.firstSeen ?? today } as Item
+    const item = { ...g, ...(kind === 'food' ? { kind: 'food' } : {}), officialUrl: `https://www.tokyodisneyresort.jp/${kind}/${num}/`, firstSeen: had?.firstSeen ?? (standard ? '' : today) } as Item
     checkItem(item)
     map.set(g.id, item)
     if (!had) lines.push(`新商品　${g.name}　¥${g.price}`)

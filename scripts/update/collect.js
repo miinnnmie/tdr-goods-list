@@ -58,7 +58,7 @@
    * 特集ページで見つかったものは、特集ページの情報のまま触らない
    */
   const addRestaurantMenus = async (store) => {
-    let added = 0
+    const mine = new Set()
     for (const [park, doc] of await restaurantLists()) {
       for (const li of doc?.querySelectorAll('li[data-tags]') ?? []) {
         const name = restaurantName(li)
@@ -70,18 +70,29 @@
           const priceText = clean(a.querySelector('.text')?.textContent)
           if (!head || SIDE.test(head) || (/^プラス/.test(priceText) && !/スーベニア/.test(head))) continue
           // 「[販売期間] 2026年4月8日 ～ 2027年4月11日」
-          const d = [...clean(a.querySelector('.definitionList')?.textContent).replace(/.*販売休止.*/, '').matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`)
+          const term = clean(a.querySelector('.definitionList')?.textContent)
+          const paused = /販売休止/.test(term)
+          const d = [...(paused ? '' : term).matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`)
           for (const g of window.__tdrFood(a.parentElement, { park, title: '' })) {
             // 写真のないものは、アプリのデータの確認で止まるので入れない
-            if (store.all[g.id] || !g.imageUrl) continue
-            store.all[g.id] = { ...g, shops: [name], series: '', releaseDate: d[0] ?? '', endDate: d[1] ?? '' }
+            const had = store.all[g.id]
+            if (had) {
+              // ほかのお店でも売っているもの
+              if (!mine.has(g.id)) continue
+              if (!had.shops.includes(name)) had.shops.push(name)
+              if (had.park !== park) had.park = '共通'
+              if (!paused) had.endDate = had.endDate && d[1] ? (d[1] > had.endDate ? d[1] : had.endDate) : ''
+              continue
+            }
+            if (!g.imageUrl) continue
+            store.all[g.id] = { ...g, shops: [name], series: '', releaseDate: d[0] ?? '', endDate: d[1] ?? '', paused }
             store.order.push(g.id)
-            added++
+            mine.add(g.id)
           }
         }
       }
     }
-    return added
+    return mine.size
   }
 
   /**
@@ -245,6 +256,13 @@
       const queue = await T.listQueue(kind)
       if (!queue.length) stop(`${kind} の特集ページが見つからない（公式サイトの作りが変わった可能性）`)
       await T.crawl(queue, store, kind)
+      if (kind === 'goods') {
+        S.phase = 'goods の種類別の一覧'
+        const before = store.order.length
+        // 断られていたら、続きは読まずにすぐ下でやめる
+        if (!T.fails.some(([, e]) => /^(403|429|503)$/.test(e))) await T.goodsLists(store)
+        out.seen.goodsFromLists = store.order.length - before
+      }
       // リンク切れ（404）だけのページは飛ばしてよい。それ以外の失敗が1つでもあれば、欠けたデータになるのでやめる
       const bad = T.fails.filter(([, e]) => e !== '404')
       if (bad.length) stop(`読めないページ：${bad.map((b) => b.join(' ')).join(' / ')}`)
@@ -267,6 +285,9 @@
         if (!o) continue
         const a = pick(g)
         const b = pick(o)
+        // 種類別の一覧やレストランのメニューには、特集の名前や（発売後の）発売日が載っていない。前に分かっていれば残す
+        for (const k of ['series', 'releaseDate']) if (!a[k]) a[k] = b[k]
+        if (g.paused) a.endDate = b.endDate
         const d = FIELDS[kind].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
         if (d.length || o.removedAt) out.change[kind].push({ id: g.id, ...Object.fromEntries(d.map((k) => [k, a[k]])) })
       }

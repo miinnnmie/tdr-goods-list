@@ -192,7 +192,7 @@ export function DataDialog({ open, tab, onTab, pending, user, onClose, onImport,
           <section className="grid gap-2">
             <h3 className="font-bold">2. 公式サイトのグッズ・フードのページで実行</h3>
             <p className="text-sm text-sub">
-              <strong className="text-ink">まとめて取り込む：</strong>下の「おすすめグッズ」か「おすすめメニュー」を開いてブックマークレットを押すと、ランド・シーの特集ページとイベントページ（クリスマス、ダッフィーなど）を自動で順に読み、商品をそろえます（2分ほど。画面は開いたままにしてください）。終わったら「アプリを開く」を押してください。
+              <strong className="text-ink">まとめて取り込む：</strong>下の「おすすめグッズ」か「おすすめメニュー」を開いてブックマークレットを押すと、ランド・シーの特集ページとイベントページ（クリスマス、ダッフィーなど）、グッズの種類別の一覧を自動で順に読み、商品をそろえます（グッズは5分、フードは3分ほど。画面は開いたままにしてください）。終わったら「アプリを開く」を押してください。
               <br />
               <strong className="text-ink">1ページだけ：</strong>グッズやメニューの特集ページ、イベントのページ、グッズの商品ページで押すと、そのページの商品だけを取り込みます。
             </p>
