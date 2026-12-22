@@ -10,10 +10,12 @@ export const AREAS = {
  * public/data/areas.json
  * shops: 店の名前 → エリア（「TDL/ワールドバザール」の形。複数の場所にある店もある）
  * goods: グッズの商品ID → 売っている店の名前（フードは food.json の shops を使う）
+ * chars: グッズの商品ID → キャラや作品の名前（公式の商品ページのキーワードから）
  */
 export interface AreaFile {
   shops: Record<string, string[]>
   goods: Record<string, string[]>
+  chars?: Record<string, string[]>
 }
 
 /** 売っているお店。フードは food.json の shops、グッズは areas.json の goods */

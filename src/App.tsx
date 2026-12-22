@@ -38,6 +38,7 @@ import {
   type ImportPayload,
   type UserData,
 } from './lib'
+import { matchWords, searchWords } from './search'
 import { SyncError, connect, loadSyncConfig, pull, push, saveSyncConfig, type SyncConfig } from './sync'
 
 export interface SyncState {
@@ -105,7 +106,7 @@ export default function App() {
       .catch(() => setLoadError(true))
     fetch(`${import.meta.env.BASE_URL}data/areas.json`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: AreaFile) => setAreaFile({ shops: d.shops ?? {}, goods: d.goods ?? {} }))
+      .then((d: AreaFile) => setAreaFile({ shops: d.shops ?? {}, goods: d.goods ?? {}, chars: d.chars ?? {} }))
       .catch(() => {
         /* 読めなくても、エリア以外の絞り込みは使える */
       })
@@ -292,7 +293,7 @@ export default function App() {
   const grandSum = useMemo(() => all.reduce((s, g) => (pickOf(g.id).decision ? s + g.price * pickOf(g.id).quantity : s), 0), [all, pickOf])
 
   const visible = useMemo(() => {
-    const q = filters.q.trim().toLowerCase()
+    const words = searchWords(filters.q)
     const list = inKind.filter((g) => {
       const p = pickOf(g.id).decision
       const d = p && shownDecision(g, p)
@@ -301,7 +302,7 @@ export default function App() {
       if (!matchPlace(g, filters.park, areaFile)) return false
       if (filters.shop !== 'all' && !shopsOf(g, areaFile).includes(filters.shop)) return false
       if (filters.category !== 'all' && categoryOf(g) !== filters.category) return false
-      if (q && !`${g.name} ${g.series} ${g.option ?? ''} ${g.shops?.join(' ') ?? ''}`.toLowerCase().includes(q)) return false
+      if (words.length && !matchWords(words, [g.name, g.option ?? '', ...(g.shops ?? [])], g.series, areaFile.chars?.[g.id] ?? [])) return false
       return true
     })
     // 販売開始日のないフードは定番メニューなので、新着順では後ろに回す
@@ -493,7 +494,7 @@ export default function App() {
             <>
               <label className="min-w-0 flex-1">
                 <span className="sr-only">キーワード検索</span>
-                <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '商品名でさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
+                <input id="q" type="search" value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder={filters.kind === 'goods' ? '名前・キャラでさがす' : '名前・お店でさがす'} className="min-h-11 w-full rounded-xl bg-soft px-3 text-base placeholder:text-sub" />
               </label>
               <FilterSelect
                 id="park"

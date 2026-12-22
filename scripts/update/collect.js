@@ -35,6 +35,9 @@
       .filter(([name, p]) => name && p.includes('/'))
       .map(([name, p]) => [name, p.replace(/^東京ディズニーランド\//, 'TDL/').replace(/^東京ディズニーシー\//, 'TDS/')])
 
+  /** 商品ページのキーワード（キャラ・種類・パーク・お店の名前）。キャラだけにするのは apply.ts */
+  const tagsOn = (doc) => (doc.querySelector('meta[name="keywords"]')?.content ?? '').split(',').map(clean).filter(Boolean)
+
   const FIELDS = {
     goods: ['name', 'price', 'imageUrl', 'releaseDate', 'park', 'series', 'isNew'],
     food: ['name', 'option', 'price', 'imageUrl', 'releaseDate', 'endDate', 'shops', 'park', 'series'],
@@ -242,7 +245,7 @@
     }
     const live = { goods: (await load('goods')).items, food: (await load('food')).items }
     const areas = await load('areas')
-    const out = { v: 1, at: new Date().toISOString(), seen: {}, add: {}, change: {}, removed: {}, goodsShops: {}, shops: {} }
+    const out = { v: 1, at: new Date().toISOString(), seen: {}, add: {}, change: {}, removed: {}, goodsShops: {}, goodsTags: {}, shops: {} }
     const addShops = (list) => {
       for (const [name, place] of list) {
         const a = (out.shops[name] ??= [...(areas.shops[name] ?? [])])
@@ -313,6 +316,7 @@
     S.phase = '売っているお店'
     for (const g of out.add.goods) {
       const d = await page(`/goods/${g.id}/`)
+      if (d) out.goodsTags[g.id] = tagsOn(d)
       const list = d ? shopsOn(d) : []
       if (!list.length) continue
       out.goodsShops[g.id] = list.map(([n]) => n)

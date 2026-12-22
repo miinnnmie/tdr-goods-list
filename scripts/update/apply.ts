@@ -12,7 +12,8 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { AREAS } from '../../src/area.ts'
+import { AREAS, type AreaFile } from '../../src/area.ts'
+import { charsFrom } from './chars.ts'
 import type { HoursFile } from '../../src/hours.ts'
 import type { SouvenirFile } from '../../src/souvenir.ts'
 
@@ -26,6 +27,7 @@ interface Diff {
   change: Record<Kind, (Partial<Item> & { id: string })[]>
   removed: Record<Kind, string[]>
   goodsShops: Record<string, string[]>
+  goodsTags?: Record<string, string[]>
   shops: Record<string, string[]>
   hours?: HoursFile & { standbyOthers?: string[]; standbyRead?: boolean }
   souvenirs?: SouvenirFile
@@ -70,7 +72,7 @@ const diff = findDiff()
 const t = new Date()
 const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 const places = new Set(Object.entries(AREAS).flatMap(([p, list]) => list.map((a) => `${p}/${a}`)))
-const areas = load('areas') as { shops: Record<string, string[]>; goods: Record<string, string[]> }
+const areas = load('areas') as AreaFile
 const result: Record<string, { updatedAt: string; items: Item[] }> = {}
 const lines: string[] = []
 
@@ -145,6 +147,10 @@ for (const [name, list] of Object.entries(diff.shops ?? {})) {
   if (ok.length) areas.shops[name] = ok
 }
 Object.assign(areas.goods, diff.goodsShops)
+const known = new Set([...Object.values(areas.chars ?? {}).flat()])
+for (const [id, tags] of Object.entries(diff.goodsTags ?? {})) (areas.chars ??= {})[id] = charsFrom(tags, Object.keys(areas.shops))
+const fresh = [...new Set(Object.values(areas.chars ?? {}).flat())].filter((c) => !known.has(c))
+if (fresh.length) console.log(`新しいキャラ・作品の名前：${fresh.join('、')}`)
 
 /** 営業時間（hours.json）。おかしければ前のデータを残し、商品の更新は続ける */
 function checkHours(h: NonNullable<Diff['hours']>): string {
@@ -228,7 +234,7 @@ else {
   if (!partOnly) {
     writeFileSync(file('goods'), JSON.stringify(result.goods, null, 1) + '\n')
     writeFileSync(file('food'), JSON.stringify(result.food, null, 2) + '\n')
-    writeFileSync(file('areas'), JSON.stringify(areas) + '\n')
   }
+  if (!partOnly || diff.goodsTags) writeFileSync(file('areas'), JSON.stringify(areas) + '\n')
   console.log('public/data に反映しました')
 }
