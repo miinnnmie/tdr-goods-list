@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T05:17:04.690Z",
+ "updatedAt": "2026-12-25T12:05:16.173Z",
  "source": "https://www.tokyodisneyresort.jp/",
  "items": [
   {
@@ -7934,7 +7934,8 @@
    "park": "TDS",
    "series": "「ラプンツェルのランタンフェスティバル」をテーマにしたグッズ",
    "isNew": false,
-   "firstSeen": "2026-12-18"
+   "firstSeen": "2026-12-18",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "114002653",
@@ -8012,7 +8013,8 @@
    "park": "TDS",
    "series": "「ラプンツェルのランタンフェスティバル」をテーマにしたグッズ",
    "isNew": false,
-   "firstSeen": "2026-12-18"
+   "firstSeen": "2026-12-18",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "121003453",
@@ -9247,7 +9249,8 @@
    "isNew": false,
    "officialUrl": "https://www.tokyodisneyresort.jp/goods/123000767/",
    "firstSeen": "",
-   "saleStatus": "onsale"
+   "saleStatus": "onsale",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "123000766",
@@ -10352,7 +10355,8 @@
    "isNew": false,
    "officialUrl": "https://www.tokyodisneyresort.jp/goods/116001940/",
    "firstSeen": "",
-   "saleStatus": "onsale"
+   "saleStatus": "onsale",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "116001941",
@@ -10612,7 +10616,8 @@
    "isNew": false,
    "officialUrl": "https://www.tokyodisneyresort.jp/goods/116001474/",
    "firstSeen": "",
-   "saleStatus": "onsale"
+   "saleStatus": "onsale",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "116001475",
@@ -12237,7 +12242,8 @@
    "isNew": false,
    "officialUrl": "https://www.tokyodisneyresort.jp/goods/115001715/",
    "firstSeen": "",
-   "saleStatus": "onsale"
+   "saleStatus": "onsale",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "132005449",
@@ -17658,7 +17664,8 @@
    "isNew": false,
    "officialUrl": "https://www.tokyodisneyresort.jp/goods/135010708/",
    "firstSeen": "",
-   "saleStatus": "onsale"
+   "saleStatus": "onsale",
+   "removedAt": "2026-12-25"
   },
   {
    "id": "135010709",

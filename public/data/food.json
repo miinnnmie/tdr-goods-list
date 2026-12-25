@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T05:17:04.690Z",
+  "updatedAt": "2026-12-25T12:05:16.173Z",
   "source": "https://www.tokyodisneyresort.jp/",
   "items": [
     {
@@ -2786,7 +2786,8 @@
       ],
       "park": "TDS",
       "series": "東京ディズニーシー25周年“スパークリング・ジュビリー”",
-      "firstSeen": "2026-12-19"
+      "firstSeen": "2026-12-19",
+      "removedAt": "2026-12-25"
     },
     {
       "id": "food_4630",
@@ -4936,9 +4937,10 @@
       "releaseDate": "2026-11-01",
       "endDate": "2027-04-11",
       "shops": [
+        "ヒューイ・デューイ・ルーイのグッドタイム・カフェ",
         "ドックサイドダイナー"
       ],
-      "park": "TDS",
+      "park": "共通",
       "series": "寒い日にぴったり！あったかメニュー",
       "firstSeen": "2026-12-19"
     },
@@ -5963,7 +5965,7 @@
       "name": "スペシャルコース",
       "option": "",
       "price": 12000,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5110_1.1_1_KUy18986.jpg",
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5110_1.2_1_32FXZr1M.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/5110/",
       "releaseDate": "2026-12-26",
       "endDate": "2027-04-11",
@@ -6534,9 +6536,9 @@
       "id": "food_5155",
       "kind": "food",
       "name": "スペシャルセット",
-      "option": "",
+      "option": "1セット",
       "price": 1860,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5155_1.0_1_9ME79785.jpg",
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5155_1.0_1_01w4jH45.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/5155/",
       "releaseDate": "2026-12-26",
       "endDate": "2027-03-31",
@@ -6553,7 +6555,7 @@
       "name": "スペシャルセット",
       "option": "単品",
       "price": 1580,
-      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5155_1.0_1_9ME79785.jpg",
+      "imageUrl": "https://media1.tokyodisneyresort.jp/food_menu/image/5155_1.0_1_01w4jH45.jpg",
       "officialUrl": "https://www.tokyodisneyresort.jp/food/5155/",
       "releaseDate": "2026-12-26",
       "endDate": "2027-03-31",
